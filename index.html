@@ -17,6 +17,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <title>تطبيق متجر منيب للمواد التموينية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef4ef; --ink:#16241b; --muted:#5d6f63;
@@ -190,36 +193,404 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .update-banner{display:none;background:var(--amber-soft);border:1.5px solid var(--amber);
   border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .update-banner.show{display:block}
+.owner-hide{display:none!important}
 .update-banner .ub-title{font-weight:800;font-size:1.08rem}
 .update-banner .ub-count{font-weight:800;color:var(--green)}
-.lock-back{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-  padding:20px;background:linear-gradient(160deg,#083f27,#051f13);overflow-y:auto}
-.lock-back.show{display:flex}
-.lock-box{background:var(--surface);color:var(--ink);border-radius:20px;padding:26px 22px;
-  max-width:440px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.lock-box .lock-ic{font-size:3rem;line-height:1.1}
-.lock-box h2{font-size:1.45rem;margin:8px 0 6px}
-.lock-box .lock-ver{background:var(--surface2);border:1px solid var(--line);border-radius:12px;
-  padding:10px 14px;margin:14px 0;font-weight:700}
-.lock-box .btn{width:100%}
 @media print{
   body{padding:0;background:#fff}
-  header.top,main,nav.tabs,.toast,#previewCard{display:none!important}
+  header.top,main,nav.tabs,.toast,#previewCard,.modal-back{display:none!important}
   #printArea{display:block;font-size:15px}
   #printArea .lux{box-shadow:none}
 }
+
+/* ===== تحسينات معتمدة ===== */
+:root{--gold:#c9a24b;--gold2:#ecd28a;--ease:cubic-bezier(.22,1,.36,1)}
+/* light glassy header with solid fallback */
+header.top{color:#0b3d27;background:
+  radial-gradient(120% 160% at 85% -20%,rgba(236,210,138,.55),transparent 55%),
+  linear-gradient(135deg,rgba(255,255,255,.72),rgba(220,238,226,.62));
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border-bottom:1px solid rgba(201,162,75,.45)}
+header.top .sub{color:#33523f;opacity:1}
+.badge{background:rgba(255,255,255,.55);border:1px solid rgba(11,93,59,.28);color:#0b3d27;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@supports not (backdrop-filter:blur(1px)){
+  header.top{background:linear-gradient(135deg,#fdfbf3,#e3efe4)}
+  .badge{background:#fff}
+}
+@media (prefers-color-scheme: dark){
+  header.top{color:#eef5ef;background:
+    radial-gradient(120% 160% at 85% -20%,rgba(236,210,138,.22),transparent 55%),
+    linear-gradient(135deg,rgba(24,44,33,.78),rgba(13,32,22,.72))}
+  header.top .sub{color:#c4d6c8}
+  .badge{background:rgba(255,255,255,.12);border-color:rgba(236,210,138,.4);color:#eef5ef}
+  @supports not (backdrop-filter:blur(1px)){header.top{background:#14261b}}
+}
+section.panel.active{animation:panelIn .38s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card,.item-card{transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.btn{transition:transform .18s var(--ease),background .25s,box-shadow .25s;position:relative;overflow:hidden}
+.btn:active{transform:scale(.98)}
+nav.tabs{background:color-mix(in srgb,var(--surface) 86%,transparent);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+@supports not (backdrop-filter:blur(1px)){nav.tabs{background:var(--surface)}}
+nav.tabs button{transition:background .25s var(--ease),color .25s,transform .18s var(--ease)}
+nav.tabs button:active{transform:scale(.96)}
+/* gold shimmer sweep on totals + main save buttons */
+.total-bar{position:relative;overflow:hidden}
+.total-bar::after,.btn.shimmer::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(236,210,138,.45) 50%,transparent 65%);
+  transform:translateX(120%);animation:shimmer 3.6s var(--ease) infinite}
+@keyframes shimmer{0%,55%{transform:translateX(120%)}90%,100%{transform:translateX(-120%)}}
+.total-bar .amt{font-variant-numeric:tabular-nums}
+input[type=text][inputmode=decimal]{font-variant-numeric:tabular-nums;font-weight:700}
+.empty-state{border:1.5px dashed var(--line);border-radius:var(--radius)}
+/* elegant confirm dialog */
+.modal-back{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.modal-back.show .modal-box{animation:modalIn .32s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.modal-box{border:1px solid var(--line)}
+/* scale segmented switcher */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:14px;padding:5px;margin-bottom:12px}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:48px;font-weight:800;
+  color:var(--muted);transition:background .25s var(--ease),color .25s,transform .18s var(--ease)}
+.seg button.active{background:var(--green);color:#fff;box-shadow:var(--shadow)}
+.seg button:active{transform:scale(.97)}
+/* drag-to-reorder invoice rows */
+.inv-row{grid-template-columns:auto 2.2fr .8fr 1fr 1fr auto;background:var(--surface);
+  border-radius:12px;padding:6px}
+.drag-handle{border:0;background:var(--surface2);color:var(--muted);border-radius:10px;
+  min-width:40px;min-height:48px;font-size:1.25rem;cursor:grab;touch-action:none;
+  align-self:center;user-select:none;-webkit-user-select:none}
+.drag-handle:active{cursor:grabbing;color:var(--green)}
+.inv-row.dragging{position:relative;z-index:5;opacity:.92;box-shadow:0 12px 28px rgba(11,60,38,.25);
+  outline:2px solid var(--gold)}
+.inv-row.drop-target{outline:2px dashed var(--gold);outline-offset:-2px}
+.inv-row{grid-template-areas:"handle name qty price total del"}
+.drag-handle{grid-area:handle}.inv-row .f-name{grid-area:name}
+.inv-row .f-qty{grid-area:qty}.inv-row .f-price{grid-area:price}
+.inv-row .f-total{grid-area:total}.inv-row .f-del{grid-area:del;align-self:center}
+@media(max-width:640px){
+  .inv-row{grid-template-columns:auto 1fr 1fr;
+    grid-template-areas:"handle name name" "handle qty price" "handle total del"}
+  .drag-handle{min-height:64px}
+  .inv-row .f-del{justify-self:end;min-width:56px}
+}
+@media (prefers-reduced-motion: reduce){
+  section.panel.active,.modal-back.show .modal-box{animation:none}
+  .total-bar::after,.btn.shimmer::after{animation:none;display:none}
+  .card,.item-card,.btn,nav.tabs button,.seg button{transition:none}
+}
+
+/* ============================================================
+   تقوية الفرق البصري — الهوية المعتمدة:
+   أبيض عاجي + ذهبي + أخضر داكن، خط أميري للعناوين،
+   شريط تبويبات عائم، بطاقات بشرائح أسعار، ميزان ضخم.
+   طبقة فوق التصميم الأصلي: لا وظيفة اتغيرت.
+   ============================================================ */
+:root{
+  --bg:#f7f3e8; --surface:#fffdf7; --surface2:#f4ecd7; --ink:#17352a; --muted:#5f7267;
+  --line:#e6d9b8; --green:#0c3b2e; --green2:#116149; --amber:#c9a227; --amber-soft:#fbf3da;
+  --gold:#c9a227; --gold2:#e7c65c; --gold-soft:#fbf3da; --gold-ink:#7a5d07;
+  --shadow:0 14px 34px rgba(12,59,46,.09);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a1712; --surface:#12241b; --surface2:#1a3023; --ink:#f2ecd9; --muted:#a9bda9;
+    --line:#33503c; --green:#2fae72; --green2:#35c07e; --amber:#e7c65c; --amber-soft:#2e2a12;
+    --gold:#d8b45e; --gold2:#ecd28a; --gold-soft:#2e2a12; --gold-ink:#ecd28a;
+    --shadow:0 14px 34px rgba(0,0,0,.45); }
+}
+body{
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(560px 320px at 85% -60px, rgba(201,162,39,.18), transparent 65%),
+    radial-gradient(520px 300px at 5% 240px, rgba(12,59,46,.09), transparent 65%),
+    var(--bg);
+  padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+@media (prefers-color-scheme: dark){
+  body{background:
+    radial-gradient(560px 320px at 85% -60px, rgba(216,180,94,.14), transparent 65%),
+    radial-gradient(520px 300px at 5% 240px, rgba(47,174,114,.10), transparent 65%),
+    var(--bg)}
+}
+h2,h3{font-family:Amiri,"IBM Plex Sans Arabic",serif;color:var(--green);letter-spacing:0}
+@media (prefers-color-scheme: dark){h2,h3{color:var(--gold2)}}
+h2{font-size:1.45rem}
+h3{font-size:1.2rem}
+.card h2::after,.card h3::after{content:"";display:block;width:52px;height:3px;border-radius:99px;margin-top:5px;
+  background:linear-gradient(90deg,var(--gold),transparent)}
+label{color:var(--green);font-weight:700;font-size:.9rem}
+@media (prefers-color-scheme: dark){label{color:var(--gold2)}}
+input,select,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+  padding:12px 14px;min-height:52px;font-weight:600;
+  box-shadow:inset 0 1px 3px rgba(12,59,46,.05);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,162,39,.28)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75;font-weight:500}
+
+/* ---- header: deep-green luxury glass, gold trim, prominent name ---- */
+header.top{color:#fdf6dd;position:relative;overflow:hidden;padding:26px 0 20px;
+  background:
+    radial-gradient(120% 170% at 88% -30%, rgba(236,210,138,.38), transparent 55%),
+    radial-gradient(90% 140% at 0% 115%, rgba(17,97,73,.85), transparent 60%),
+    linear-gradient(150deg,#0e4a38,#0c3b2e 55%,#06231a);
+  border-bottom:3px double var(--gold);
+  box-shadow:0 18px 40px rgba(6,35,26,.35)}
+header.top::before{content:"✦ ◆ ✦ ◆ ✦ ◆ ✦ ◆ ✦";position:absolute;inset-inline:0;top:6px;
+  text-align:center;color:rgba(236,210,138,.35);font-size:.7rem;letter-spacing:.6em;pointer-events:none}
+.head-row{display:flex;align-items:center;gap:16px}
+.head-medal{width:78px;height:78px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--gold);
+  background:radial-gradient(circle at 50% 32%,rgba(236,210,138,.28),rgba(255,255,255,.04) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.35)}
+.head-txt h1{font-family:Amiri,serif;font-size:clamp(2.3rem,9vw,3.4rem);line-height:1.1;color:#fff;
+  text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.head-orn{color:var(--gold2);letter-spacing:.45em;font-size:.85rem;margin:2px 0}
+.head-tag{color:#ecd28a;font-weight:700;font-size:clamp(.95rem,3.6vw,1.1rem)}
+header.top .sub{color:#cfe0d3;opacity:1;margin-top:14px;font-size:.95rem}
+.badges{margin-top:14px}
+.badge{background:rgba(255,255,255,.09);border:1px solid rgba(236,210,138,.55);color:#f7e9bd;
+  padding:6px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (prefers-color-scheme: dark){
+  header.top{background:
+    radial-gradient(120% 170% at 88% -30%, rgba(236,210,138,.26), transparent 55%),
+    linear-gradient(150deg,#0a3527,#06231a 60%,#04170f)}
+}
+
+/* ---- cards & entrances ---- */
+main{padding-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow);padding:20px 18px;margin-bottom:16px;position:relative}
+.form-card,.order-card,.scale-card,.inv-head-card{border-top:4px solid var(--gold)}
+section.panel.active{animation:panelIn .45s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+section.panel.active .card{animation:riseIn .55s var(--ease) both}
+section.panel.active .card:nth-child(2){animation-delay:.07s}
+section.panel.active .card:nth-child(3){animation-delay:.14s}
+section.panel.active .card:nth-child(4){animation-delay:.21s}
+section.panel.active .card:nth-child(5){animation-delay:.28s}
+section.panel.active .card:nth-child(6){animation-delay:.35s}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---- buttons ---- */
+.btn{border-radius:16px;padding:13px 20px;min-height:54px;font-size:1.02rem;color:#fdf6dd;
+  background:linear-gradient(150deg,var(--green2),var(--green) 65%);
+  box-shadow:0 12px 26px rgba(12,59,46,.28),inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(236,210,138,.45);
+  transition:transform .16s var(--ease),box-shadow .25s,background-position .5s}
+.btn:active{transform:scale(.965)}
+.btn.amber,.btn.gold{color:#3d2f04;
+  background:linear-gradient(120deg,#b98f14,var(--gold2) 45%,#f3d97e 60%,var(--gold));
+  background-size:200% 100%;
+  box-shadow:0 14px 28px rgba(185,143,20,.38),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn.amber:hover,.btn.gold:hover{background-position:90% 0}
+.btn.ghost{background:var(--surface);color:var(--green);border:1.5px solid var(--gold);
+  box-shadow:0 6px 16px rgba(12,59,46,.10)}
+@media (prefers-color-scheme: dark){.btn.ghost{color:var(--gold2)}}
+.btn.danger{background:var(--red-soft);color:var(--red);border:1.5px solid var(--red);
+  box-shadow:0 6px 16px rgba(179,38,30,.14)}
+.btn.small{min-height:46px;border-radius:12px}
+
+/* ---- floating pill tab bar ---- */
+nav.tabs{left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+nav.tabs .inner{max-width:600px;padding:7px;gap:5px;border-radius:28px;
+  background:linear-gradient(160deg,rgba(14,74,56,.92),rgba(6,35,26,.94));
+  border:1.5px solid rgba(201,162,39,.75);
+  box-shadow:0 22px 44px rgba(6,35,26,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+@supports not (backdrop-filter:blur(1px)){nav.tabs .inner{background:#0c3b2e}}
+nav.tabs button{border-radius:21px;padding:9px 2px;min-height:60px;color:#cfe0d3;font-size:.95rem;gap:3px}
+nav.tabs button .ic{font-size:1.45rem;filter:grayscale(.35);transition:transform .25s var(--ease),filter .25s}
+nav.tabs button.active{color:#3d2f04;
+  background:linear-gradient(145deg,#f3d97e,var(--gold) 70%);
+  box-shadow:0 10px 22px rgba(201,162,39,.50),inset 0 1px 0 #fff9;transform:translateY(-3px)}
+nav.tabs button.active .ic{filter:none;transform:scale(1.14)}
+nav.tabs button:active{transform:scale(.95)}
+nav.tabs button.active:active{transform:translateY(-3px) scale(.95)}
+.toast{bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(150deg,#0e4a38,#06231a);border:1.5px solid var(--gold);color:#f7e9bd;
+  border-radius:16px;box-shadow:0 18px 36px rgba(6,35,26,.45)}
+
+/* ---- material cards & price tiles ---- */
+#searchInput{border-radius:999px;min-height:56px;padding-inline:20px;font-size:1.02rem;
+  box-shadow:0 8px 20px rgba(12,59,46,.10),inset 0 1px 3px rgba(12,59,46,.05)}
+.item-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+  animation:riseIn .55s var(--ease) both}
+.item-card::before{content:"";position:absolute;top:0;inset-inline:0;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2),transparent)}
+.item-title{display:flex;align-items:center;gap:11px;min-width:0}
+.item-avatar{width:46px;height:46px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;
+  font-family:Amiri,serif;font-size:1.35rem;font-weight:700;color:var(--green);
+  background:linear-gradient(145deg,#fff,#fbf3da);border:1px solid var(--gold);
+  box-shadow:inset 0 1px 0 #fff,0 6px 14px rgba(201,162,39,.28)}
+@media (prefers-color-scheme: dark){.item-avatar{background:linear-gradient(145deg,#1a3023,#2e2a12);color:var(--gold2)}}
+.item-name{font-family:Amiri,serif;font-size:1.4rem;color:var(--green);line-height:1.25}
+@media (prefers-color-scheme: dark){.item-name{color:var(--gold2)}}
+.price-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:14px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:14px;padding:9px 6px;
+  background:var(--surface2);border:1px solid var(--line);font-size:.95rem;text-align:center}
+.chip small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.chip b{color:var(--green);font-size:1.08rem;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme: dark){.chip b{color:#f2ecd9}}
+.chip-ratal{background:linear-gradient(150deg,#f7e9bd,#ecd28a);border:1.5px solid var(--gold);
+  box-shadow:0 8px 18px rgba(201,162,39,.38)}
+.chip-ratal small{color:#7a5d07}
+.chip-ratal b{color:#4a3a08;font-size:1.18rem}
+/* مادة بسعر واحد بس: شريحة واحدة بحجم معقول، ما ممتدة على عرض البطاقة كله */
+.price-chips.chips-single{grid-template-columns:minmax(120px,220px)}
+.icon-btn{border-radius:13px;min-width:48px;min-height:48px;border:1px solid var(--red)}
+
+/* ---- empty states ---- */
+.empty-state{border:1.5px dashed var(--gold);border-radius:22px;background:var(--surface);
+  text-align:center;padding:32px 18px;color:var(--muted)}
+.empty-state.mini{border:0;background:transparent;padding:22px 12px 8px}
+.empty-art{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  font-size:2.9rem;background:radial-gradient(circle at 50% 32%,#fff,#f6ecd2);
+  border:1.5px solid var(--gold);box-shadow:0 14px 28px rgba(201,162,39,.30),inset 0 1px 0 #fff}
+@media (prefers-color-scheme: dark){.empty-art{background:radial-gradient(circle at 50% 32%,#1a3023,#2e2a12)}}
+.empty-state h3{font-size:1.4rem;margin:4px 0 6px}
+.empty-state h3::after{margin-inline:auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.empty-state p{max-width:42ch;margin:0 auto;line-height:1.85}
+
+/* ---- calculator ---- */
+#orderText{border-radius:18px;font-size:1.05rem;min-height:64px}
+.mic-btn{width:64px;height:64px;font-size:1.7rem;color:#3d2f04;
+  background:linear-gradient(145deg,#f3d97e,var(--gold));
+  box-shadow:0 14px 28px rgba(185,143,20,.45),inset 0 1px 0 #fff9}
+.mic-btn.listening{background:var(--red);color:#fff}
+.notice{background:var(--gold-soft);border:1.5px dashed var(--gold);border-radius:14px;color:var(--ink)}
+.err{border-radius:14px}
+table th{color:var(--gold-ink);font-size:.88rem;border-bottom:2px solid var(--gold);padding:11px 6px}
+table td{padding:12px 6px}
+tbody tr:nth-child(even) td{background:var(--gold-soft)}
+.total-bar{border-radius:20px;padding:18px 20px;margin-top:16px;color:#fdf6dd;
+  background:
+    radial-gradient(110% 170% at 90% -40%, rgba(236,210,138,.35), transparent 55%),
+    linear-gradient(160deg,#116149,#0c3b2e 62%,#06231a);
+  border:1.5px solid var(--gold);
+  box-shadow:0 20px 42px rgba(12,59,46,.32),inset 0 1px 0 rgba(255,255,255,.20);
+  font-size:1.1rem}
+.total-bar .amt{font-size:2rem;color:#ffe9a8;font-weight:800}
+
+/* ---- scale ---- */
+.seg{background:var(--surface2);border:1.5px solid var(--gold);border-radius:18px;padding:6px;gap:6px;
+  box-shadow:inset 0 2px 6px rgba(12,59,46,.10)}
+.seg button{min-height:60px;border-radius:13px;font-size:1.08rem}
+.seg button.active{color:#3d2f04;background:linear-gradient(145deg,#f3d97e,var(--gold));
+  box-shadow:0 10px 22px rgba(201,162,39,.48),inset 0 1px 0 #fff9}
+.scale-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.scale-chip{min-height:48px;border-radius:999px;padding:9px 18px;font-weight:700;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--muted);
+  transition:all .25s var(--ease)}
+.scale-chip small{font-weight:600;opacity:.85}
+.scale-chip.active{background:linear-gradient(150deg,#116149,#0c3b2e);border-color:var(--gold);color:#f7e9bd;
+  box-shadow:0 10px 22px rgba(12,59,46,.32);transform:translateY(-2px)}
+.scale-chip:active{transform:scale(.95)}
+#scaleAmount,#scalePrice,#scaleGramsIn{font-size:1.25rem;font-weight:800;min-height:60px;text-align:center}
+.quick-amounts button{border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--gold-ink);
+  border-radius:999px;padding:10px 18px;min-height:48px;font-weight:800;
+  transition:transform .16s var(--ease)}
+.quick-amounts button:active{transform:scale(.93)}
+.scale-result{margin-top:16px;border-radius:22px;padding:24px 18px 20px;color:#fdf6dd;position:relative;overflow:hidden;
+  background:
+    radial-gradient(110% 170% at 90% -40%, rgba(236,210,138,.38), transparent 55%),
+    linear-gradient(160deg,#116149,#0c3b2e 62%,#06231a);
+  border:1.5px solid var(--gold);box-shadow:0 22px 44px rgba(12,59,46,.36)}
+.scale-result .unit-lbl{color:#cfe0d3;font-size:1.02rem}
+.scale-result .grams{font-size:clamp(3.4rem,16vw,5.2rem);color:#ffe9a8;font-weight:800;line-height:1.1;
+  text-shadow:0 4px 22px rgba(0,0,0,.35)}
+.scale-result .hint{color:#cfe0d3;line-height:1.8}
+.scale-result .btn{box-shadow:0 12px 26px rgba(0,0,0,.35),inset 0 0 0 1px rgba(236,210,138,.5)}
+
+/* ---- invoice ---- */
+.inv-row{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;
+  padding:12px;margin-bottom:12px;box-shadow:0 10px 24px rgba(12,59,46,.09);
+  animation:riseIn .5s var(--ease) both}
+.drag-handle{background:linear-gradient(150deg,#f7e9bd,#ecd28a);color:#7a5d07;
+  border:1.5px solid var(--gold);border-radius:14px;min-width:48px;min-height:56px;font-size:1.5rem;
+  box-shadow:0 8px 18px rgba(201,162,39,.35)}
+.inv-row .line-total{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;
+  padding:10px 12px;color:var(--gold-ink);font-size:1.08rem}
+#invPaid,#invRemaining{font-size:1.25rem;font-weight:800;min-height:60px;text-align:center}
+#invRemaining{background:linear-gradient(150deg,#f7e9bd,#ecd28a);border-color:var(--gold);color:#4a3a08}
+canvas#sig{border:2px dashed var(--gold);border-radius:18px;background:#fffdf7}
+.saved-inv{padding:14px;margin-bottom:12px;border:1.5px solid var(--gold);border-radius:18px;
+  background:linear-gradient(160deg,var(--surface),var(--gold-soft));
+  box-shadow:0 10px 24px rgba(12,59,46,.10);flex-wrap:wrap}
+.saved-inv:last-child{margin-bottom:2px}
+.saved-inv .si-main{min-width:min(240px,100%)}
+.saved-inv .si-title{font-family:Amiri,serif;font-size:1.25rem;color:var(--green)}
+@media (prefers-color-scheme: dark){.saved-inv .si-title{color:var(--gold2)}}
+.saved-inv .si-total{font-weight:800;color:var(--gold-ink);font-variant-numeric:tabular-nums}
+.saved-inv-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.saved-inv-actions .btn{flex:0 0 auto}
+#previewCard{border:1.5px solid var(--gold);border-radius:22px}
+.preview-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.preview-actions .btn{flex:1 1 150px}
+
+/* ---- modal ---- */
+.modal-back{background:rgba(6,35,26,.62)}
+.modal-box{border-radius:24px;border:1.5px solid var(--gold);padding:26px 22px;position:relative;overflow:hidden;
+  box-shadow:0 28px 60px rgba(6,35,26,.5)}
+.modal-box::before{content:"";position:absolute;top:0;inset-inline:0;height:5px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.modal-box p{font-size:1.12rem;line-height:1.8;text-align:center}
+
+@media(max-width:640px){
+  .card{padding:18px 15px}
+  .head-medal{width:64px;height:64px}
+  .total-bar .amt{font-size:1.7rem}
+  .drag-handle{min-height:76px}
+}
+@media print{
+  body{background:#fff}
+}
+@media (prefers-reduced-motion: reduce){
+  section.panel.active,section.panel.active .card,.item-card,.inv-row{animation:none}
+  .btn,.scale-chip,.quick-amounts button,nav.tabs button .ic{transition:none}
+  .btn:active,.scale-chip:active,.quick-amounts button:active{transform:none}
+}
+
+/* ---- تثبيت أفقي: الصفحة والفاتورة ما يتحركوا يمين ويسار أثناء التمرير فوق وتحت ---- */
+html,body{overflow-x:hidden;overflow-x:clip}
+img{max-width:100%}
+#previewCard,.lux{touch-action:pan-y pinch-zoom}
+.lux table{table-layout:fixed}
+.lux th:nth-child(1){width:34%}
+.lux th:nth-child(2){width:16%}
+.lux th:nth-child(3){width:24%}
+.lux th:nth-child(4){width:26%}
+.lux th{overflow-wrap:anywhere}
+.lux-totals .trow>*{min-width:0}
+.lux-totals .trow .amt{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.lux-sig img.sig{max-width:min(230px,100%);height:auto}
+.inv-row{grid-template-columns:auto minmax(0,2.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto}
+.inv-row input{min-width:0}
+@media(max-width:640px){
+  .inv-row{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <h1>تطبيق متجر منيب للمواد التموينية</h1>
+    <div class="head-row">
+      <div class="head-medal" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ecd28a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h32l-3.5 16a3 3 0 0 1-3 2.4h-19A3 3 0 0 1 11.5 36L8 20Z"/><path d="M16 20l6-11M32 20l-6-11"/><path d="M17 27v6M24 27v6M31 27v6"/></svg></div>
+      <div class="head-txt">
+        <h1>متجر منيب</h1>
+        <p class="head-orn" aria-hidden="true">✦ ◆ ✦</p>
+        <p class="head-tag">للمواد التموينية — أسعار وميزان وفواتير</p>
+      </div>
+    </div>
     <p class="sub">أسعارك محفوظة على تلفونك — جوال، كيلو، رطل، كرتونة وقطعة — وحاسبة طلب وميزان وفواتير.</p>
     <div class="badges">
-      <span class="badge">📴 يعمل بدون إنترنت</span>
       <span class="badge">💾 الحفظ على الجهاز</span>
       <span class="badge">⚖️ الرطل = 450 جرام</span>
-      <span class="badge" id="versionBadge">الإصدار 1.2.7</span>
+      <span class="badge" id="versionBadge">الإصدار 1.2.8</span>
       <span class="badge" id="offlineReadyBadge" style="display:none">✅ جاهز أوفلاين</span>
     </div>
   </div>
@@ -239,30 +610,30 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <!-- ===== الأسعار ===== -->
 <section class="panel active" id="panel-prices">
-  <div class="card">
+  <div class="card form-card">
     <h2 id="formTitle">إضافة مادة جديدة</h2>
-    <p class="hint">اكتب اسم المادة وأسعارها. أي خانة ما بتستخدمها خليها فاضية.</p>
+    <p class="hint">اكتب اسم المادة وأسعارها. أي خانة ما بتستخدمها خليها فاضية، وما حتظهر في بطاقة المادة — بتظهر بس الأسعار الكتبتها.</p>
     <div style="height:12px"></div>
     <label for="fName">اسم المادة</label>
     <input id="fName" type="text" placeholder="مثال: سكر، بن، بسكويت…" autocomplete="off">
     <div style="height:12px"></div>
     <div class="grid grid3">
-      <div><label for="fJawal">سعر الجوال</label><input id="fJawal" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-      <div><label for="fKilo">سعر الكيلو</label><input id="fKilo" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-      <div><label for="fRatal">سعر الرطل (450 جرام)</label><input id="fRatal" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-      <div><label for="fCarton">سعر الكرتونة</label><input id="fCarton" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-      <div><label for="fPiece">سعر القطعة</label><input id="fPiece" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      <div><label for="fJawal">سعر الجوال</label><input id="fJawal" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div><label for="fKilo">سعر الكيلو</label><input id="fKilo" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div><label for="fRatal">سعر الرطل (450 جرام)</label><input id="fRatal" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div><label for="fCarton">سعر الكرتونة</label><input id="fCarton" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div><label for="fPiece">سعر القطعة</label><input id="fPiece" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
     </div>
     <div style="height:14px"></div>
     <div class="row">
-      <button class="btn" id="saveItemBtn" type="button">💾 حفظ المادة</button>
+      <button class="btn shimmer" id="saveItemBtn" type="button">💾 حفظ المادة</button>
       <button class="btn ghost shrink" id="cancelEditBtn" type="button" style="display:none">إلغاء التعديل</button>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card list-card">
     <div class="row">
-      <div><h2>المواد المسجلة</h2><p class="hint" id="itemsCount"></p></div>
+      <div><h2>قائمة المواد</h2><p class="hint" id="itemsCount"></p></div>
     </div>
     <div style="height:10px"></div>
     <input id="searchInput" type="search" placeholder="🔍 ابحث عن مادة…" autocomplete="off">
@@ -270,10 +641,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <div id="itemsList"></div>
 
   <div class="card">
-    <h3>نقل التطبيق ونسخ البيانات</h3>
-    <p class="hint">هذا الملف هو التطبيق كاملاً: أرسله بالبلوتوث أو الشير لأي تلفون أندرويد ويعمل هناك بدون إنترنت من أول مرة. ملف الإرسال يطلع <b>فاضي تماماً</b>: بدون أسعارك وإضافاتك وفواتيرك واسم محلك وأرقام تواصلك وتوقيعك، فمن يستلمه يبدأ من الصفر ويضيف بياناته هو بس على جهازه. وبياناتك أنت تبقى على جهازك لوحدها، وتقدر تنقلها لجهازك الثاني بملف النسخة الاحتياطية.</p>
-    <p class="hint" style="margin-top:8px">ونسخة الويب المستضافة: افتح رابطها بالنت مرة واحدة واستنى رسالة «✅ جاهز أوفلاين»، وبعدها أضف أيقونة <b>متجر منيب</b> للشاشة الرئيسية وحتفتح وتشتغل دون نت. ملف البلوتوث والشيريت بيشتغل أوفلاين من البداية بدون أي ملفات مرافقة.</p>
-    <div style="height:12px"></div>
+    <h3>النسخة الاحتياطية وإرسال التطبيق</h3>
+    <p class="hint">بياناتك محفوظة على تلفونك ده بس. صدّر نسخة احتياطية كل فترة واحفظها في مكان آمن، واستوردها لو غيّرت تلفونك. وزر تنزيل ملف التطبيق بينزّل نسخة فاضية تماماً بدون أسعارك وفواتيرك وتوقيعك وأرقام تواصلك، تقدر ترسلها بالبلوتوث أو الشيريت لأي زول ويبدأ بيها من الصفر ببياناته هو.</p>
+        <div style="height:12px"></div>
     <div class="row">
       <button class="btn amber" id="downloadAppBtn" type="button">⬇️ تنزيل ملف التطبيق للإرسال</button>
     </div>
@@ -288,9 +658,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
   <div class="card">
     <h3>⬆️ تحديثات التطبيق</h3>
-    <p class="hint">إصدارك الحالي: <b id="currentVersionLbl">1.2.7</b></p>
+    <p class="hint">إصدارك الحالي: <b id="currentVersionLbl">1.2.8</b></p>
     <p id="updateStatus" style="margin-top:6px;font-weight:700">لسه ما فحصنا التحديثات.</p>
-    <div class="notice">قاعدة التحديث لكل المستخدمين، أندرويد وآيفون: أول ما يظهر إشعار تحديث فعلي على جهازك، التحديث اختياري لمدة <b>أسبوعين بالضبط (14 يوماً)</b> من أول إشعار، مع عدّاد للأيام المتبقية، وبعد الأسبوعين بالضبط يقفل التطبيق بشاشة تحديث إجباري وما يشتغل إلا بعد التحديث. نسخة الرابط بتفحص براها عند توفر إنترنت، ونسخة الملف (بلوتوث/شيريت) بتفحص تلقائياً من ملف إصدار صاحب التطبيق على GitHub Pages، ورابطه مضبوط جاهزاً جوه التطبيق بدون أي لصق يدوي. وما في قفل لحدي ما يظهر إشعار فعلي على جهازك. أسعارك وفواتيرك تبقى محفوظة على جهازك ولا تُحذف عند القفل أو التحديث، وإذا ما في إنترنت أبداً أو ما في تحديث جديد، التطبيق يشتغل طبيعي بدون قفل.</div>
+    <div class="notice">لما ينزل تحديث حيظهر ليك تذكير، والتطبيق ما بيتقفل. خذ نسخة احتياطية قبل التحديث.</div>
     <div style="height:12px"></div>
     <div class="row">
       <button class="btn" id="checkUpdateBtn" type="button">🔄 تحقق من التحديثات</button>
@@ -299,7 +669,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button class="btn ghost" id="openVersionFileBtn" type="button" style="display:none">📄 افتح ملف الإصدار</button>
     </div>
     <p class="hint" id="updateDiag" style="margin-top:8px"></p>
-    <details>
+    <details class="owner-hide">
       <summary>إعداد رابط التحديث (لصاحب التطبيق)</summary>
       <p class="hint">رابط التطبيق المنشور مضبوط جاهزاً داخل التطبيق، وزر «حدّث الآن» و«افتح رابط التطبيق» بيفتحوه. لكن انتبه: اتجرّب على تلفون فعلي إن رابط Muse المنشور ما بيرد على فحص نسخة ملف محلي — لا بالإطار المخفي، لا بملف الإصدار، لا بإجراء الخادم — فنسخ البلوتوث والشيريت ما بيصلها إشعار تلقائي من الرابط ده براهو، وده عائق من جهة الرابط المنشور ما من تلفون المستخدم ولا شبكته.</p>
       <p class="hint" style="margin-top:8px"><b>الفحص التلقائي لنسخ الملف مضبوط جاهزاً:</b> ملف الإصدار على GitHub Pages بحسابك، ورابطه مخبوز جوه التطبيق، فنسخ البلوتوث والشيريت بتفحص براها بدون لصق يدوي. مع كل نسخة جديدة حدّث رقم الإصدار في ملف <span dir="ltr">version.js</span> هناك (محتواه السطر الجاهز تحت). الخانات تحت لتعديل الروابط بس لو غيّرت الاستضافة يوماً ما، وزر «حفظ الروابط وفحص الآن» بيجرّب الرابط الجديد طوالي.</p>
@@ -325,7 +695,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <!-- ===== حاسبة الطلب ===== -->
 <section class="panel" id="panel-calc">
-  <div class="card">
+  <div class="card order-card">
     <h2>حاسبة الطلب</h2>
     <p class="hint">اكتب الطلب أو قوله بالميكروفون، زي: «جوال سكر وكرتونة بسكويت ورطلين بن» أو «بن بـ5000». التطبيق يجمع من أسعارك المسجلة.</p>
     <div style="height:12px"></div>
@@ -344,7 +714,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div class="grid grid3">
       <div><label for="manualItem">المادة</label><select id="manualItem"></select></div>
       <div><label for="manualUnit">الوحدة</label><select id="manualUnit"></select></div>
-      <div><label for="manualQty">الكمية</label><input id="manualQty" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
+      <div><label for="manualQty">الكمية</label><input id="manualQty" type="text" inputmode="decimal" autocomplete="off" value="1"></div>
     </div>
     <div style="height:12px"></div>
     <button class="btn ghost" id="manualAddBtn" type="button" style="width:100%">➕ أضف للطلب</button>
@@ -365,25 +735,31 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <!-- ===== الميزان ===== -->
 <section class="panel" id="panel-scale">
-  <div class="card">
+  <div class="card scale-card">
     <h2>⚖️ الميزان — أوزن بالمبلغ</h2>
     <p class="hint">الزبون داير بن بـ5000؟ اختر المادة واكتب المبلغ، ويوريك طوالي توزن كم جرام على الميزان الإلكتروني. الرطل 450 جرام والكيلو 1000 جرام.</p>
     <div style="height:12px"></div>
+    <div class="seg" role="group" aria-label="الحساب على سعر الرطل أو الكيلو">
+      <button type="button" data-scale-base="ratal" class="active">رطل (450 جرام)</button>
+      <button type="button" data-scale-base="kilo">كيلو (1000 جرام)</button>
+    </div>
+    <div class="scale-chips" id="scaleChips" aria-label="اختر مادة للميزان"></div>
     <div class="grid grid2">
       <div><label for="scaleItem">المادة</label><select id="scaleItem"></select></div>
-      <div><label for="scaleBase">الحساب على سعر</label>
+      <div style="display:none"><label for="scaleBase">الحساب على سعر</label>
         <select id="scaleBase">
           <option value="ratal">الرطل (450 جرام)</option>
           <option value="kilo">الكيلو (1000 جرام)</option>
         </select></div>
-      <div><label for="scaleAmount">المبلغ (جنيه)</label><input id="scaleAmount" type="number" inputmode="decimal" min="0" placeholder="مثال: 5000"></div>
-      <div><label for="scaleGramsIn">أو الوزن بالجرام</label><input id="scaleGramsIn" type="number" inputmode="decimal" min="0" placeholder="مثال: 225"></div>
+      <div><label for="scalePrice">سعر الوحدة (اكتبه بيدك، أي رقم)</label><input id="scalePrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1375"></div>
+      <div><label for="scaleAmount">المبلغ (جنيه)</label><input id="scaleAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 5000"></div>
+      <div><label for="scaleGramsIn">أو الوزن بالجرام</label><input id="scaleGramsIn" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 225"></div>
     </div>
     <div class="quick-amounts" id="quickAmounts"></div>
     <div id="scaleMsg"></div>
     <div class="scale-result" id="scaleResult" style="display:none">
       <div class="unit-lbl" id="scaleResultLbl">أوزن على الميزان</div>
-      <div class="grams"><span id="scaleGramsOut">0</span> <span style="font-size:1.4rem">جرام</span></div>
+      <div class="grams"><span id="scaleGramsOut">0</span> <span style="font-size:1.4rem" id="scaleUnitOut">جرام</span></div>
       <p class="hint" id="scaleDetail"></p>
       <div style="height:12px"></div>
       <div class="row">
@@ -401,7 +777,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <!-- ===== الفواتير ===== -->
 <section class="panel" id="panel-invoice">
-  <div class="card">
+  <div class="card inv-head-card">
     <h2>🧾 فاتورة جديدة</h2>
     <div style="height:10px"></div>
     <label for="shopName">اسم المحل</label>
@@ -440,7 +816,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div class="total-bar"><span>الإجمالي العام</span><span class="amt" id="invTotal">0</span></div>
     <div style="height:12px"></div>
     <div class="grid grid2">
-      <div><label for="invPaid">المدفوع</label><input id="invPaid" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      <div><label for="invPaid">المدفوع</label><input id="invPaid" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
       <div><label>المتبقي</label><input id="invRemaining" type="text" readonly value="0"></div>
     </div>
   </div>
@@ -456,7 +832,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
   <div class="card">
     <div class="row">
-      <button class="btn" id="saveInvoiceBtn" type="button">💾 حفظ الفاتورة</button>
+      <button class="btn shimmer" id="saveInvoiceBtn" type="button">💾 حفظ الفاتورة</button>
       <button class="btn amber" id="printInvoiceBtn" type="button">👁️ معاينة الفاتورة</button>
     </div>
     <div style="height:10px"></div>
@@ -468,6 +844,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
   <div class="card">
     <h3>الفواتير المحفوظة</h3>
+    <p class="hint" style="margin-bottom:12px">كل فاتورة محفوظة بشكلها البصري الفخم القابل للطباعة. اضغط «عرض / طباعة» تشوفها زي ما حتتطبع بالضبط، و«تعديل» يفتحها للتحرير.</p>
     <div id="savedInvoices"></div>
   </div>
 </section>
@@ -476,7 +853,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <nav class="tabs" aria-label="أقسام التطبيق">
   <div class="inner">
-    <button type="button" data-tab="prices" class="active"><span class="ic">🏷️</span>الأسعار</button>
+    <button type="button" data-tab="prices" class="active"><span class="ic">🏷️</span>المواد</button>
     <button type="button" data-tab="calc"><span class="ic">🧮</span>الحاسبة</button>
     <button type="button" data-tab="scale"><span class="ic">⚖️</span>الميزان</button>
     <button type="button" data-tab="invoice"><span class="ic">🧾</span>الفواتير</button>
@@ -491,21 +868,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button class="btn danger" id="modalYes" type="button">أيوه، متأكد</button>
       <button class="btn ghost" id="modalNo" type="button">إلغاء</button>
     </div>
-  </div>
-</div>
-<div class="lock-back" id="updateLock" role="alertdialog" aria-modal="true" aria-labelledby="lockTitle">
-  <div class="lock-box">
-    <div class="lock-ic">🔒</div>
-    <h2 id="lockTitle">لازم تحدّث التطبيق</h2>
-    <p id="lockText">انتهت مهلة الأسبوعين، والتحديث بقى إجباري. حدّث عشان تكمل استخدام التطبيق.</p>
-    <div class="lock-ver" id="lockVersions"></div>
-    <p class="hint">أسعارك وفواتيرك محفوظة على جهازك وما حتضيع بالتحديث.</p>
-    <div style="height:16px"></div>
-    <button class="btn" id="lockUpdateBtn" type="button">⬆️ حدّث الآن</button>
-    <div style="height:10px"></div>
-    <button class="btn ghost" id="lockRecheckBtn" type="button">🔄 حدّثت خلاص؟ تحقق مرة أخرى</button>
-    <div style="height:10px"></div>
-    <button class="btn ghost" id="lockBackupBtn" type="button">💾 تنزيل نسخة احتياطية من بياناتي</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -527,21 +889,57 @@ function unitLabel(k){ for(var i=0;i<UNITS.length;i++) if(UNITS[i].key===k) retu
    invoices, shop name, contacts, or signature. Everything in state is
    added and edited by the user on their own device only. */
 var state = { items:[], cart:[], shop:"", contacts:[{name:"",phone:""},{name:"",phone:""}],
-              invoices:[], signature:"", invoiceCounter:1 };
+              invoices:[], signature:"", invoiceCounter:1, draft:null };
+function today(){ var d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function cleanData(d){
+  if(!d||typeof d!=="object") d={};
+  function arr(a){ return Array.isArray(a)?a.filter(function(x){return x&&typeof x==="object";}):[]; }
+  function str(v){ return v==null?"":String(v); }
+  function n(v){ var x=parseFloat(v); return isFinite(x)&&x>0?x:0; }
+  function id(v){ return str(v).replace(/[^\w-]/g,"")||Math.random().toString(36).slice(2,10); }
+  function rows(a){ return arr(a).map(function(r){return {name:str(r.name),qty:n(r.qty),price:n(r.price)};}); }
+  function contacts(a){ a=Array.isArray(a)?a:[]; return [0,1].map(function(i){var c=a[i]||{};return {name:str(c.name),phone:str(c.phone)};}); }
+  function sig(v){ return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(str(v))?v:""; }
+  var out={
+    items:arr(d.items).map(function(it){var p=it.prices||{};return {id:id(it.id),name:str(it.name),prices:{jawal:n(p.jawal),kilo:n(p.kilo),ratal:n(p.ratal),carton:n(p.carton),piece:n(p.piece)}};}),
+    cart:arr(d.cart).map(function(l){return {id:id(l.id),itemId:str(l.itemId),name:str(l.name),unit:str(l.unit).replace(/[^a-z]/g,""),qty:n(l.qty),unitPrice:n(l.unitPrice),lineTotal:n(l.lineTotal),note:str(l.note)};}),
+    invoices:arr(d.invoices).map(function(v){return {id:id(v.id),no:Math.floor(n(v.no))||1,shop:str(v.shop),contacts:contacts(v.contacts),customer:str(v.customer),date:str(v.date),rows:rows(v.rows),paid:n(v.paid),signature:sig(v.signature)};}),
+    shop:str(d.shop), contacts:contacts(d.contacts), signature:sig(d.signature), draft:null
+  };
+  var top=out.invoices.reduce(function(m,v){return Math.max(m,v.no);},0);
+  out.invoiceCounter=Math.max(Math.floor(n(d.invoiceCounter))||1,top+1);
+  var f=d.draft;
+  if(f&&typeof f==="object") out.draft={customer:str(f.customer),paid:str(f.paid),date:str(f.date),
+    editing:f.editing?{id:id(f.editing.id),no:Math.floor(n(f.editing.no))||1}:null,
+    rows:arr(f.rows).map(function(r){return {name:str(r.name),qty:str(r.qty),price:str(r.price)};})};
+  return out;
+}
 try{
   var raw = localStorage.getItem(LS_KEY);
-  if(raw){ var parsed = JSON.parse(raw); if(parsed && typeof parsed==="object"){
-    for(var k in state) if(parsed[k]!==undefined) state[k]=parsed[k];
-  }}
+  if(raw) state = cleanData(JSON.parse(raw));
 }catch(e){}
+var saveWarned=false;
 function save(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
-  catch(e){ toast("⚠️ ما قدرنا نحفظ على الجهاز"); }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); saveWarned=false; }
+  catch(e){
+    /* If device storage is blocked/full, every autosave (each keystroke
+       or touch) fails. Explain once per session instead of repeating
+       the warning on every touch. */
+    if(!saveWarned){ saveWarned=true;
+      toast("⚠️ ما قدرنا نحفظ على الجهاز — شغلك موجود طول ما الصفحة فاتحة، لكن ممكن ما يتحفظ بعد القفل. صدّر نسخة احتياطية احتياطاً.",6500); }
+  }
 }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function num(v){ var n = parseFloat(String(v).replace(/,/g,"")); return isNaN(n)?0:n; }
+function num(v){
+  var t=String(v==null?"":v)
+    .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+    .replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+    .replace(/٫/g,".").replace(/[٬\s]/g,"")
+    .replace(/[,،](?=\d{3}(\D|$))/g,"").replace(/[,،]/g,".");
+  var n=parseFloat(t); return isNaN(n)?0:n;
+}
 function fmt(n){
   n = Math.round((+n||0)*100)/100;
   var s = n.toLocaleString("en-US",{maximumFractionDigits:2});
@@ -551,10 +949,32 @@ function fmtQty(n){
   n = Math.round((+n||0)*1000)/1000;
   return n.toLocaleString("en-US",{maximumFractionDigits:3});
 }
+var reducedMotion=false;
+try{ reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+function animateNumber(el,to,suffix){
+  if(!el) return;
+  suffix=suffix||"";
+  var from=(typeof el._shown==="number")?el._shown:0;
+  el._shown=to;
+  function set(v){ var txt=fmt(v)+suffix;
+    if(el.tagName==="INPUT") el.value=txt; else el.textContent=txt; }
+  if(reducedMotion||from===to||!window.requestAnimationFrame){ set(to); return; }
+  if(el._anim) cancelAnimationFrame(el._anim);
+  var start=null,dur=480;
+  function frame(ts){
+    if(start===null) start=ts;
+    var p=Math.min((ts-start)/dur,1), e=1-Math.pow(1-p,3);
+    var v=from+(to-from)*e;
+    el._shown=v; set(v);
+    if(p<1) el._anim=requestAnimationFrame(frame);
+    else { el._shown=to; set(to); el._anim=null; }
+  }
+  el._anim=requestAnimationFrame(frame);
+}
 var toastTimer=null;
-function toast(msg){
+function toast(msg,ms){
   var t=$("toast"); t.textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2600);
 }
 var confirmCb=null;
 function askConfirm(msg,cb){
@@ -649,26 +1069,28 @@ function renderItems(){
     : "لسه ما سجلت أي مادة";
   var box=$("itemsList");
   if(!state.items.length){
-    box.innerHTML='<div class="card empty-state"><div class="big">🛒</div>'+
-      '<p><b>لسه ما في أي مادة — التطبيق فاضي</b></p><p>أضف موادك وأسعارك أنت من النموذج فوق: مثال مادة بسعر الجوال والكيلو والرطل، ومادة ثانية بسعر الكرتونة والقطعة. بعدها الحاسبة والميزان والفواتير تشتغل من أسعارك طوالي.</p></div>';
+    box.innerHTML='<div class="card empty-state"><div class="empty-art">🛒</div>'+
+      '<h3>لسه ما في أي مادة — التطبيق فاضي</h3><p>أضف موادك وأسعارك أنت من النموذج فوق: مثال مادة بسعر الجوال والكيلو والرطل، ومادة ثانية بسعر الكرتونة والقطعة. بعدها الحاسبة والميزان والفواتير تشتغل من أسعارك طوالي.</p></div>';
     return;
   }
   if(!list.length){
-    box.innerHTML='<div class="card empty-state"><p>ما لقينا مادة بالاسم ده.</p></div>';
+    box.innerHTML='<div class="card empty-state"><div class="empty-art">🔍</div><h3>ما لقينا مادة بالاسم ده</h3><p>جرّب اسم تاني أو امسح البحث.</p></div>';
     return;
   }
-  box.innerHTML=list.map(function(it){
-    var chips=UNITS.map(function(u){
+  box.innerHTML=list.map(function(it,idx){
+    /* بس الأسعار الكتبها صاحب المحل تظهر — الوحدة الفاضية ما بتظهر أصلاً:
+       لا شريحة فاضية، لا «—»، لا أي بديل. سكر بجوال وكيلو بس = شريحتين بس. */
+    var entered=UNITS.filter(function(u){ return it.prices[u.key]>0; });
+    var chips=entered.map(function(u){
       var p=it.prices[u.key];
-      return p>0
-        ? '<span class="chip">'+u.label+': <b>'+fmt(p)+'</b></span>'
-        : '<span class="chip empty">'+u.label+': —</span>';
+      var hot=u.key==="ratal";
+      return '<span class="chip'+(hot?' chip-ratal':'')+'"><small>'+(hot?'⚖️ ':'')+u.label+'</small><b>'+fmt(p)+'</b></span>';
     }).join("");
-    return '<div class="item-card"><div class="item-head"><span class="item-name">'+esc(it.name)+'</span>'+
+    return '<div class="item-card" style="animation-delay:'+Math.min(idx*70,420)+'ms"><div class="item-head"><span class="item-title"><span class="item-avatar" aria-hidden="true">'+esc(it.name.trim().charAt(0)||"؟")+'</span><span class="item-name">'+esc(it.name)+'</span></span>'+
       '<span class="row shrink" style="flex:0 0 auto;gap:8px">'+
       '<button type="button" class="btn ghost small" data-edit="'+it.id+'">✏️ تعديل</button>'+
       '<button type="button" class="icon-btn" data-del="'+it.id+'" aria-label="حذف '+esc(it.name)+'">🗑️</button>'+
-      '</span></div><div class="price-chips">'+chips+'</div></div>';
+      '</span></div>'+(chips?'<div class="price-chips'+(entered.length===1?' chips-single':'')+'">'+chips+'</div>':'')+'</div>';
   }).join("");
   box.querySelectorAll("[data-edit]").forEach(function(b){
     b.addEventListener("click",function(){ startEdit(b.getAttribute("data-edit")); });
@@ -703,78 +1125,97 @@ var UNIT_WORDS=[
 var NUM_WORDS={"واحد":1,"واحده":1,"اثنين":2,"اثنان":2,"اتنين":2,"تنين":2,"ثلاثه":3,"تلاته":3,
   "اربعه":4,"خمسه":5,"سته":6,"سبعه":7,"ثمانيه":8,"تمانيه":8,"تسعه":9,"عشره":10,
   "نص":0.5,"نصف":0.5,"ربع":0.25};
-function parseAmountWords(seg){
-  // "خمسه الف" / "عشره الاف" / "الف" / digits
-  var m=seg.match(/(\d+(?:\.\d+)?)/);
-  if(m) return parseFloat(m[1]);
-  var words=seg.split(/\s+/);
-  for(var i=0;i<words.length;i++){
-    if(NUM_WORDS[words[i]]!==undefined){
-      var next=words[i+1]||"";
-      if(next==="الف"||next==="الاف"||next==="آلاف") return NUM_WORDS[words[i]]*1000;
-      if(next==="مليون") return NUM_WORDS[words[i]]*1000000;
-    }
-    if(words[i]==="الف"||words[i]==="ألف") return 1000;
+var MORE_NUMS={"تلت":1/3,"ثلث":1/3,"اثني":2,"احدعشر":11,"اتناشر":12,"اثناشر":12,"خمستاشر":15,"عشرين":20,"تلاتين":30,"ثلاثين":30,"اربعين":40,"خمسين":50,"ستين":60,"سبعين":70,"تمانين":80,"ثمانين":80,"تسعين":90,"ميه":100,"مايه":100,"مييه":100};
+for(var mk in MORE_NUMS) NUM_WORDS[mk]=MORE_NUMS[mk];
+function wordNum(w){
+  if(/^\d+(\.\d+)?$/.test(w)) return parseFloat(w);
+  return NUM_WORDS.hasOwnProperty(w)?NUM_WORDS[w]:null;
+}
+function readAmount(words){
+  var w=words.slice(); w[0]=w[0].replace(/^ب/,""); if(!w[0]) w.shift();
+  if(!w.length) return null;
+  if(w[0]==="الف") return 1000;
+  if(w[0]==="الفين") return 2000;
+  if(w[0]==="مليون") return 1000000;
+  var n=wordNum(w[0]); if(n===null) return null;
+  var i=1; while(w[i]&&w[i].charAt(0)==="و"&&wordNum(w[i].slice(1))>=20){ n+=wordNum(w[i].slice(1)); i++; }
+  if(w[i]==="الف"||w[i]==="الاف") n*=1000; else if(w[i]==="مليون") n*=1000000;
+  return n;
+}
+function bare(w){ return w.replace(/^(و|ب)?ال(?=..)/,""); }
+function hasName(words,name){
+  var n=norm(name).split(/\s+/).map(bare), w=words.map(bare);
+  for(var i=0;i+n.length<=w.length;i++){
+    if(n.every(function(x,j){ return w[i+j]===x || (j===0 && w[i]==="و"+x); })) return true;
   }
-  return null;
+  return false;
 }
 function parseOrderText(text){
   var results=[], problems=[];
-  var segments=String(text||"").split(/\s+و(?!احد)(?=[\u0600-\u06FF])|\s+و\s+|،|,|\+|\n|؛|;/)
-    .map(function(s){return s.trim();}).filter(Boolean);
-  // longest item names first so "سكر بني" wins over "سكر"
+  var clean=norm(text).replace(/(\d)[,٬](?=\d{3}(\D|$))/g,"$1").replace(/٫/g,".");
+  var parts=clean.split(/(?:^|\s+)و\s+|\s+و(?=\S)|،|,|\+|\n|؛|;/), segments=[];
+  parts.forEach(function(p){
+    p=(p||"").trim(); if(!p) return;
+    var first=p.split(/\s+/)[0], prev=segments.length-1;
+    // "رطل ونص" و "خمسه وعشرين" و "واحد" ما تتقسم
+    var has=function(t){ return state.items.some(function(it){return hasName(t.split(/\s+/),it.name);}); };
+    if(prev>=0 && !(has(p) && has(segments[prev])) && (/^(نص|نصف|ربع|تلت|ثلث)$/.test(first) || (wordNum(first)>=20 && /(^|\s)\S+$/.test(segments[prev]) && wordNum(segments[prev].split(/\s+/).pop())!==null))){
+      segments[prev]+=" و"+p;
+    } else if(first==="احد"||first==="احده"){ segments.push("و"+p); }
+    else segments.push(p);
+  });
   var sorted=state.items.slice().sort(function(a,b){return b.name.length-a.name.length;});
-  segments.forEach(function(segRaw){
-    var seg=norm(segRaw);
-    var item=null;
-    for(var i=0;i<sorted.length;i++){
-      if(seg.indexOf(norm(sorted[i].name))>-1){ item=sorted[i]; break; }
+  segments.forEach(function(seg){
+    var words=seg.split(/\s+/), item=null;
+    for(var i=0;i<sorted.length;i++){ if(hasName(words,sorted[i].name)){ item=sorted[i]; break; } }
+    if(!item){
+      /* Materials may carry a parenthetical suffix; let «رطل ونص بن»
+         find «بن (أخضر)» too. Exact full names above always win first. */
+      var alias=sorted.map(function(it){
+        return {it:it,name:it.name.replace(/\s*\([^)]*\)\s*$/,"")};
+      }).filter(function(x){ return x.name&&x.name!==x.it.name; })
+        .sort(function(a,b){ return b.name.length-a.name.length; });
+      for(var j=0;j<alias.length;j++){ if(hasName(words,alias[j].name)){ item=alias[j].it; break; } }
     }
-    if(!item){ problems.push(segRaw); return; }
-    // amount form: "بن ب5000" / "بن بخمسه الف"
-    var amountMatch=seg.match(/(?:^|\s)ب\s*(\d[\d,]*)/) || seg.match(/(?:^|\s)ب(خمسه|عشره|ثلاثه|تلاته|اربعه|سته|سبعه|ثمانيه|تمانيه|تسعه|الف|واحد|اثنين|اتنين)\s*(الف|الاف)?/);
-    var hasUnitWord=UNIT_WORDS.some(function(u){return u.words.some(function(w){return seg.indexOf(w)>-1;});});
-    if(amountMatch && !hasUnitWord && (item.prices.ratal>0 || item.prices.kilo>0)){
-      var amount=parseAmountWords(seg.slice(seg.indexOf("ب")));
-      if(amount && amount>0){
-        var base=item.prices.ratal>0?"ratal":"kilo";
-        var gramsPer=base==="ratal"?450:1000;
-        var grams=amount/item.prices[base]*gramsPer;
-        results.push({itemId:item.id,name:item.name,unit:"gram",qty:Math.round(grams),
-          unitPrice:amount/Math.round(grams),lineTotal:amount,
-          note:fmt(amount)+" جنيه = "+fmtQty(Math.round(grams))+" جرام"});
+    if(!item || words.indexOf("الا")>-1){ problems.push(seg); return; }
+    var unit=null, qty=null, unitQty=null, extra=0;
+    words.forEach(function(w){
+      var b=bare(w);
+      UNIT_WORDS.forEach(function(u){
+        if(!unit && u.words.indexOf(b)>-1){ unit=u.key; unitQty=u.qty||null; }
+      });
+      if(/^و(نص|نصف)$/.test(w)) extra+=0.5;
+      if(w==="وربع") extra+=0.25;
+      if(w==="وتلت"||w==="وثلث") extra+=1/3;
+    });
+    for(var a=0;a<words.length;a++){
+      if(words[a].charAt(0)!=="ب"||unit) continue;
+      var amount=readAmount(words.slice(a));
+      if(amount>0){
+        var base=item.prices.ratal>0?"ratal":(item.prices.kilo>0?"kilo":null);
+        if(!base){ problems.push(seg+" (ما عندها سعر رطل او كيلو)"); return; }
+        var grams=Math.round(amount/item.prices[base]*(base==="ratal"?450:1000));
+        results.push({itemId:item.id,name:item.name,unit:"gram",qty:grams,unitPrice:amount/Math.max(grams,1),
+          lineTotal:amount,note:fmt(amount)+" جنيه = "+fmtQty(grams)+" جرام"});
         return;
       }
     }
-    var unit=null,qty=null;
-    for(var j=0;j<UNIT_WORDS.length;j++){
-      var uw=UNIT_WORDS[j],found=false;
-      for(var w=0;w<uw.words.length;w++){
-        if(seg.indexOf(uw.words[w])>-1){ found=true; break; }
-      }
-      if(found){ unit=uw.key; if(uw.qty) qty=uw.qty; break; }
-    }
-    if(qty===null){
-      var dm=seg.match(/(\d+(?:\.\d+)?)/);
-      if(dm) qty=parseFloat(dm[1]);
-      else{
-        var words=seg.split(/\s+/);
-        for(var k=0;k<words.length;k++){
-          if(NUM_WORDS[words[k]]!==undefined){ qty=NUM_WORDS[words[k]]; break; }
-        }
+    qty=unitQty;
+    for(var k=0;k<words.length && qty===null;k++){
+      var n=wordNum(words[k]);
+      if(n!==null){
+        qty=n; var nx=words[k+1]||"";
+        if(nx.charAt(0)==="و" && wordNum(nx.slice(1))>=20) qty+=wordNum(nx.slice(1));
       }
     }
-    if(qty===null||qty<=0) qty=1;
-    if(!unit){
-      // default: piece if priced, else first priced unit
-      unit = item.prices.piece>0 ? "piece" : (UNITS.filter(function(u){return item.prices[u.key]>0;})[0]||{}).key;
+    if(qty===null) qty=1;
+    qty+=extra;
+    if(!unit) unit=item.prices.piece>0?"piece":(UNITS.filter(function(u){return item.prices[u.key]>0;})[0]||{}).key;
+    if(!(qty>0) || !unit || !(item.prices[unit]>0)){
+      problems.push(seg+" (ما عندها سعر "+(unit?unitLabel(unit):"")+" مسجل)"); return;
     }
-    if(!unit || !(item.prices[unit]>0)){
-      problems.push(segRaw+" (ما عندها سعر "+(unit?unitLabel(unit):"")+" مسجل)");
-      return;
-    }
-    results.push({itemId:item.id,name:item.name,unit:unit,qty:qty,
-      unitPrice:item.prices[unit],lineTotal:qty*item.prices[unit]});
+    results.push({itemId:item.id,name:item.name,unit:unit,qty:qty,unitPrice:item.prices[unit],
+      lineTotal:Math.round(qty*item.prices[unit]*100)/100});
   });
   return {lines:results,problems:problems};
 }
@@ -789,7 +1230,7 @@ function addToCart(line){
 function renderCart(){
   var box=$("cartList");
   if(!state.cart.length){
-    box.innerHTML='<p class="hint">الطلب فاضي. اكتب الطلب فوق أو أضف يدوياً.</p>';
+    box.innerHTML='<div class="empty-state mini"><div class="empty-art">🧮</div><h3>الطلب فاضي</h3><p>اكتب الطلب فوق أو قوله بالميكروفون، أو أضف يدوياً.</p></div>';
   }else{
     box.innerHTML="<table><thead><tr><th>المادة</th><th>الكمية</th><th class='num'>السعر</th><th class='num'>الإجمالي</th><th></th></tr></thead><tbody>"+
       state.cart.map(function(l){
@@ -806,12 +1247,12 @@ function renderCart(){
       });
     });
   }
-  $("cartTotal").textContent=fmt(cartTotal())+" جنيه";
+  animateNumber($("cartTotal"),cartTotal()," جنيه");
 }
 $("parseOrderBtn").addEventListener("click",function(){
   var text=$("orderText").value.trim();
   if(!text){ toast("اكتب الطلب أولاً"); return; }
-  if(!state.items.length){ toast("سجّل أسعار المواد أولاً من تبويب الأسعار"); switchTab("prices"); return; }
+  if(!state.items.length){ toast("سجّل أسعار المواد أولاً من تبويب المواد"); switchTab("prices"); return; }
   var res=parseOrderText(text);
   res.lines.forEach(addToCart);
   var msg="";
@@ -926,13 +1367,16 @@ $("manualAddBtn").addEventListener("click",function(){
 });
 $("cartToInvoiceBtn").addEventListener("click",function(){
   if(!state.cart.length){ toast("الطلب فاضي"); return; }
-  invRows=state.cart.map(function(l){
-    return {name:l.name+(l.unit==="gram"?" ("+fmtQty(l.qty)+" جرام)":""),
-      qty:l.unit==="gram"?1:l.qty,
-      price:l.unit==="gram"?l.lineTotal:l.unitPrice};
-  });
-  renderInvRows(); switchTab("invoice");
-  toast("اتحوّل الطلب لفاتورة 🧾 اكتب اسم العميل واحفظ");
+  function go(){
+    editingInvoiceId=null; $("customerName").value=""; $("invPaid").value=""; $("invoiceDate").value=today();
+    invRows=state.cart.map(function(l){
+      var g=l.unit==="gram";
+      return {name:l.name+" ("+(g?fmtQty(l.qty)+" جرام":unitLabel(l.unit))+")",qty:g?1:l.qty,price:g?l.lineTotal:l.unitPrice};
+    });
+    renderInvRows(); syncShopFields(); switchTab("invoice");
+    toast("اتحوّل الطلب لفاتورة جديدة 🧾");
+  }
+  if(invRows.length && !editingInvoiceId) askConfirm("في فاتورة ما اتحفظت. تستبدلها بالطلب ده؟",go); else go();
 });
 
 /* ---------- Microphone ---------- */
@@ -994,24 +1438,76 @@ $("scaleBase").addEventListener("change",renderScale);
 $("scaleAmount").addEventListener("input",function(){ $("scaleGramsIn").value=""; renderScale(); });
 $("scaleGramsIn").addEventListener("input",function(){ $("scaleAmount").value=""; renderScale(); });
 
+var lastScaleItemId=null;
+function syncScaleSeg(){
+  var base=$("scaleBase").value;
+  document.querySelectorAll("[data-scale-base]").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-scale-base")===base);
+  });
+}
+document.querySelectorAll("[data-scale-base]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("scaleBase").value=b.getAttribute("data-scale-base");
+    renderScale();
+  });
+});
+$("scalePrice").addEventListener("change",function(){
+  var item=findItem($("scaleItem").value);
+  if(!item) return;
+  var base=$("scaleBase").value, v=num($("scalePrice").value);
+  if(!(v>0)){ $("scalePrice").value=item.prices[base]>0?item.prices[base]:""; return; }
+  if(v===item.prices[base]) return;
+  function apply(){ item.prices[base]=v; save(); renderScale(); renderItems(); refreshManual(); refreshInvPick(); toast("اتحفظ السعر في قائمة المواد ✅"); }
+  if(item.prices[base]>0){
+    var old=item.prices[base]; $("scalePrice").value=old;
+    askConfirm("تغيّر سعر «"+item.name+"» من "+fmt(old)+" إلى "+fmt(v)+"؟",function(){ $("scalePrice").value=v; apply(); });
+  } else apply();
+});
 function renderScale(){
   fillItemSelect($("scaleItem"),function(it){return it.prices.ratal>0||it.prices.kilo>0;});
+  (function(){
+    var eligible=state.items.filter(function(it){return it.prices.ratal>0||it.prices.kilo>0;});
+    var chipsBox=$("scaleChips");
+    chipsBox.style.display=eligible.length?"":"none";
+    chipsBox.innerHTML=eligible.map(function(it){
+      var on=it.id===$("scaleItem").value;
+      return '<button type="button" class="scale-chip'+(on?' active':'')+'" data-scale-chip="'+it.id+'" aria-pressed="'+on+'">'+
+        esc(it.name)+(it.prices.ratal>0?' <small>⚖️ رطل</small>':' <small>كيلو</small>')+'</button>';
+    }).join("");
+    chipsBox.querySelectorAll("[data-scale-chip]").forEach(function(b){
+      b.addEventListener("click",function(){
+        $("scaleItem").value=b.getAttribute("data-scale-chip");
+        lastScaleItemId=null; renderScale();
+      });
+    });
+  })();
   var item=findItem($("scaleItem").value);
   var msg=$("scaleMsg"), res=$("scaleResult"), tbl=$("scaleTableCard");
   scaleState=null;
   if(!item){
-    msg.innerHTML='<div class="notice">سجّل مادة بسعر رطل أو كيلو في تبويب الأسعار أولاً، وبعدها الميزان يشتغل عليها.</div>';
-    res.style.display="none"; tbl.style.display="none"; return;
+    lastScaleItemId=null;
+    msg.innerHTML='<div class="notice">سجّل مادة بسعر رطل أو كيلو في تبويب المواد أولاً، وبعدها الميزان يشتغل عليها.</div>';
+    res.style.display="none"; tbl.style.display="none"; syncScaleSeg(); return;
+  }
+  /* Choosing a material auto-switches: رطل-priced -> رطل (450g), else كيلو.
+     A manual switch afterwards stays, so a missing price can be typed in. */
+  if(item.id!==lastScaleItemId){
+    lastScaleItemId=item.id;
+    $("scaleBase").value=item.prices.ratal>0?"ratal":"kilo";
   }
   var base=$("scaleBase").value;
-  if(!(item.prices[base]>0)){
-    var other=base==="ratal"?"kilo":"ratal";
-    if(item.prices[other]>0){ base=other; $("scaleBase").value=other; }
-  }
-  var price=item.prices[base];
+  var price=item.prices[base]||0;
   var gramsPer=base==="ratal"?450:1000;
   var baseLbl=base==="ratal"?"الرطل (450 جرام)":"الكيلو (1000 جرام)";
-  // table of common amounts
+  syncScaleSeg();
+  if(document.activeElement!==$("scalePrice"))
+    $("scalePrice").value=price>0?price:"";
+  $("scalePrice").placeholder="سعر "+(base==="ratal"?"الرطل":"الكيلو")+" — مثال: 1375";
+  if(!(price>0)){
+    msg.innerHTML='<div class="notice">«'+esc(item.name)+'» ما عندها سعر '+(base==="ratal"?"رطل":"كيلو")+
+      ' مسجل. اكتب السعر بيدك في خانة «سعر الوحدة» فوق وحيتحفظ في قائمة المواد طوالي.</div>';
+    res.style.display="none"; tbl.style.display="none"; return;
+  }
   tbl.style.display="";
   $("scaleTableTitle").textContent=item.name+" — سعر "+baseLbl+" = "+fmt(price)+" جنيه";
   $("scaleTableBody").innerHTML=[1000,2000,3000,5000,10000,20000,50000].map(function(a){
@@ -1025,8 +1521,8 @@ function renderScale(){
     scaleState={item:item,base:base,amount:amount,grams:gramsR};
     msg.innerHTML="";
     res.style.display="";
-    $("scaleResultLbl").textContent="أوزن من "+item.name+" على الميزان";
-    $("scaleGramsOut").textContent=fmtQty(gramsR);
+    $("scaleResultLbl").textContent="أوزن من "+item.name+" على الميزان"; $("scaleUnitOut").textContent="جرام";
+    animateNumber($("scaleGramsOut"),gramsR,"");
     $("scaleDetail").textContent=fmt(amount)+" جنيه ÷ سعر "+baseLbl+" ("+fmt(price)+") × "+gramsPer+
       " = "+fmtQty(Math.round(grams*10)/10)+" جرام بالضبط، يعني أوزن "+fmtQty(gramsR)+" جرام.";
   }else if(gramsIn>0){
@@ -1034,11 +1530,11 @@ function renderScale(){
     scaleState={item:item,base:base,amount:Math.round(priceOut),grams:Math.round(gramsIn)};
     msg.innerHTML="";
     res.style.display="";
-    $("scaleResultLbl").textContent=fmtQty(gramsIn)+" جرام من "+item.name+" سعرها";
-    $("scaleGramsOut").textContent=fmt(Math.round(priceOut));
+    $("scaleResultLbl").textContent=fmtQty(gramsIn)+" جرام من "+item.name+" سعرها"; $("scaleUnitOut").textContent="جنيه";
+    animateNumber($("scaleGramsOut"),Math.round(priceOut),"");
     $("scaleDetail").textContent="يعني "+fmt(Math.round(priceOut))+" جنيه (على سعر "+baseLbl+" = "+fmt(price)+" جنيه).";
   }else{
-    msg.innerHTML='<div class="notice">اكتب المبلغ (زي 5000) أو اضغط مبلغ جاهز، ويظهر الوزن بالجرام طوالي.</div>';
+    msg.innerHTML='<div class="notice">اكتب المبلغ بيدك (أي رقم، زي 1375) أو اضغط مبلغ جاهز، ويظهر الوزن بالجرام طوالي.</div>';
     res.style.display="none";
   }
 }
@@ -1052,9 +1548,9 @@ $("scaleToCartBtn").addEventListener("click",function(){
 });
 $("scaleToInvoiceBtn").addEventListener("click",function(){
   if(!scaleState){ toast("احسب الوزنة أولاً"); return; }
-  invRows.push({name:scaleState.item.name+" ("+fmtQty(scaleState.grams)+" جرام)",
-    qty:1,price:scaleState.amount});
-  renderInvRows(); toast("اتضافت الوزنة للفاتورة 🧾"); switchTab("invoice");
+  var row={name:scaleState.item.name+" ("+fmtQty(scaleState.grams)+" جرام)",qty:1,price:scaleState.amount};
+  function add(){ invRows.push(row); renderInvRows(); toast("اتضافت الوزنة للفاتورة 🧾"); switchTab("invoice"); }
+  if(editingInvoiceId) askConfirm("تضيف الوزنة للفاتورة المحفوظة رقم "+editingInvoiceId.no+"؟ (لزبون جديد اضغط لا ثم «فاتورة جديدة»)",add); else add();
 });
 
 /* ---------- Invoice ---------- */
@@ -1079,23 +1575,39 @@ function syncShopFields(){
     save();
   });
 });
+function saveDraft(){
+  state.draft={rows:invRows,customer:$("customerName").value,paid:$("invPaid").value,date:$("invoiceDate").value,editing:editingInvoiceId};
+  save();
+}
+function restoreDraft(){
+  var f=state.draft||{rows:[]};
+  invRows=f.rows||[]; editingInvoiceId=f.editing||null;
+  $("customerName").value=f.customer||""; $("invPaid").value=f.paid||""; $("invoiceDate").value=f.date||today();
+}
+["customerName","invoiceDate"].forEach(function(i){ $(i).addEventListener("input",saveDraft); });
+function noMinus(e){ var t=e.target; if(/[-−]/.test(t.value)){ t.value=t.value.replace(/[-−]/g,""); toast("الأرقام السالبة ما مقبولة"); } }
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t&&t.matches&&t.matches("[data-inv-qty],[data-inv-price],#invPaid")) noMinus(e);
+},true);
 function invTotal(){ return invRows.reduce(function(s,r){return s+(num(r.qty)*num(r.price));},0); }
 function renderInvRows(){
   var box=$("invRows");
   if(!invRows.length){
-    box.innerHTML='<p class="hint">ما في بنود لسه. أضف من الأسعار أو بند يدوي، أو حوّل طلب من الحاسبة.</p>';
+    box.innerHTML='<div class="empty-state mini"><div class="empty-art">🧾</div><h3>ما في بنود لسه</h3><p>أضف من قائمة المواد أو بند يدوي، أو حوّل طلب من الحاسبة. وبعد الإضافة اسحب البند من ⠿ عشان ترتّبه.</p></div>';
   }else{
     box.innerHTML=invRows.map(function(r,i){
       return '<div class="inv-row">'+
+        '<button type="button" class="drag-handle" data-inv-drag="'+i+'" aria-label="اسحب لترتيب البند، أو الأسهم فوق وتحت">⠿</button>'+
         '<div class="f-name"><label>المادة</label><input type="text" data-inv-name="'+i+'" value="'+esc(r.name)+'" placeholder="اسم المادة"></div>'+
-        '<div><label>الكمية</label><input type="number" inputmode="decimal" min="0" step="any" data-inv-qty="'+i+'" value="'+esc(r.qty)+'"></div>'+
-        '<div><label>سعر الوحدة</label><input type="number" inputmode="decimal" min="0" step="any" data-inv-price="'+i+'" value="'+esc(r.price)+'"></div>'+
-        '<div><label>الإجمالي</label><div class="line-total" data-inv-total="'+i+'">'+fmt(num(r.qty)*num(r.price))+'</div></div>'+
-        '<button type="button" class="icon-btn" data-inv-del="'+i+'" aria-label="حذف بند">✕</button>'+
+        '<div class="f-qty"><label>الكمية</label><input type="text" inputmode="decimal" autocomplete="off" data-inv-qty="'+i+'" value="'+esc(r.qty)+'"></div>'+
+        '<div class="f-price"><label>سعر الوحدة</label><input type="text" inputmode="decimal" autocomplete="off" data-inv-price="'+i+'" value="'+esc(r.price)+'"></div>'+
+        '<div class="f-total"><label>الإجمالي</label><div class="line-total" data-inv-total="'+i+'">'+fmt(num(r.qty)*num(r.price))+'</div></div>'+
+        '<button type="button" class="icon-btn f-del" data-inv-del="'+i+'" aria-label="حذف بند">✕</button>'+
       '</div>';
     }).join("");
     box.querySelectorAll("[data-inv-name]").forEach(function(inp){
-      inp.addEventListener("input",function(){ invRows[+inp.getAttribute("data-inv-name")].name=inp.value; });
+      inp.addEventListener("input",function(){ invRows[+inp.getAttribute("data-inv-name")].name=inp.value; saveDraft(); });
     });
     box.querySelectorAll("[data-inv-qty]").forEach(function(inp){
       inp.addEventListener("input",function(){
@@ -1112,8 +1624,63 @@ function renderInvRows(){
         invRows.splice(+b.getAttribute("data-inv-del"),1); renderInvRows();
       });
     });
+    attachInvDrag(box);
   }
   updateInvTotals();
+}
+
+/* Drag-to-reorder invoice items (touch + mouse via Pointer Events,
+   arrow keys on the handle for keyboard users). */
+function attachInvDrag(box){
+  box.querySelectorAll("[data-inv-drag]").forEach(function(h){
+    h.addEventListener("keydown",function(ev){
+      var i=+h.getAttribute("data-inv-drag"), j=null;
+      if(ev.key==="ArrowUp"&&i>0) j=i-1;
+      if(ev.key==="ArrowDown"&&i<invRows.length-1) j=i+1;
+      if(j===null) return;
+      ev.preventDefault();
+      var m=invRows.splice(i,1)[0]; invRows.splice(j,0,m); renderInvRows();
+      var nh=box.querySelector('[data-inv-drag="'+j+'"]'); if(nh) nh.focus();
+    });
+    h.addEventListener("pointerdown",function(ev){
+      ev.preventDefault();
+      var row=h.closest(".inv-row"); if(!row) return;
+      var startIdx=+h.getAttribute("data-inv-drag"), targetIdx=startIdx;
+      var rows=Array.prototype.slice.call(box.querySelectorAll(".inv-row"));
+      var startY=ev.clientY;
+      row.classList.add("dragging");
+      try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+      function move(e){
+        var dy=e.clientY-startY;
+        row.style.transform="translateY("+dy+"px)";
+        var center=row.offsetTop+row.offsetHeight/2+dy;
+        targetIdx=startIdx;
+        rows.forEach(function(r,i){
+          if(i===startIdx) return;
+          var mid=r.offsetTop+r.offsetHeight/2;
+          if(dy>0&&i>startIdx&&center>mid) targetIdx=i;
+          if(dy<0&&i<startIdx&&center<mid) targetIdx=i;
+        });
+        rows.forEach(function(r,i){
+          r.classList.toggle("drop-target",i===targetIdx&&i!==startIdx);
+        });
+      }
+      function up(){
+        h.removeEventListener("pointermove",move);
+        h.removeEventListener("pointerup",up);
+        h.removeEventListener("pointercancel",up);
+        row.classList.remove("dragging"); row.style.transform="";
+        if(targetIdx!==startIdx){
+          var moved=invRows.splice(startIdx,1)[0];
+          invRows.splice(targetIdx,0,moved);
+          renderInvRows(); toast("اترتّبت بنود الفاتورة ✅");
+        }else renderInvRows();
+      }
+      h.addEventListener("pointermove",move);
+      h.addEventListener("pointerup",up);
+      h.addEventListener("pointercancel",up);
+    });
+  });
 }
 function updateInvTotals(){
   invRows.forEach(function(r,i){
@@ -1121,9 +1688,10 @@ function updateInvTotals(){
     if(el) el.textContent=fmt(num(r.qty)*num(r.price));
   });
   var total=invTotal();
-  $("invTotal").textContent=fmt(total)+" جنيه";
+  animateNumber($("invTotal"),total," جنيه");
   var paid=num($("invPaid").value);
-  $("invRemaining").value=fmt(Math.max(total-paid,0))+" جنيه";
+  animateNumber($("invRemaining"),Math.max(total-paid,0)," جنيه");
+  saveDraft();
 }
 $("invPaid").addEventListener("input",updateInvTotals);
 
@@ -1195,7 +1763,7 @@ function currentInvoiceData(){
       {name:$("contact2Name").value.trim(),phone:$("contact2Phone").value.trim()}
     ],
     customer:$("customerName").value.trim(),
-    date:$("invoiceDate").value||new Date().toISOString().slice(0,10),
+    date:$("invoiceDate").value||today(),
     rows:invRows.filter(function(r){return String(r.name).trim()||num(r.price)>0;})
       .map(function(r){return {name:String(r.name).trim(),qty:num(r.qty),price:num(r.price)};}),
     paid:num($("invPaid").value),
@@ -1209,19 +1777,22 @@ $("saveInvoiceBtn").addEventListener("click",function(){
   if(editingInvoiceId){
     for(var i=0;i<state.invoices.length;i++)
       if(state.invoices[i].id===inv.id) state.invoices[i]=inv;
-    toast("✅ اتعدلت الفاتورة رقم "+inv.no);
+    toast("✅ اتعدلت الفاتورة رقم "+inv.no+" — ودي صورتها القابلة للطباعة");
   }else{
     state.invoices.unshift(inv);
     state.invoiceCounter++;
     editingInvoiceId={id:inv.id,no:inv.no};
-    toast("✅ اتحفظت الفاتورة رقم "+inv.no);
+    toast("✅ اتحفظت الفاتورة رقم "+inv.no+" — ودي صورتها القابلة للطباعة");
   }
-  save(); renderSavedInvoices(); syncShopFields();
+  saveDraft(); renderSavedInvoices(); syncShopFields();
+  /* Saving shows the invoice in its saved, printable luxury form. */
+  showInvoicePreview(inv);
 });
 $("newInvoiceBtn").addEventListener("click",function(){
+  hideInvoicePreview();
   editingInvoiceId=null; invRows=[];
   $("customerName").value=""; $("invPaid").value="";
-  $("invoiceDate").value=new Date().toISOString().slice(0,10);
+  $("invoiceDate").value=today();
   renderInvRows(); syncShopFields(); window.scrollTo(0,0);
   toast("فاتورة جديدة جاهزة");
 });
@@ -1253,9 +1824,12 @@ $("copyInvoiceBtn").addEventListener("click",function(){
   if(!inv.rows.length){ toast("أضف بنود للفاتورة أولاً"); return; }
   copyText(invoiceAsText(inv),"اتنسخت الفاتورة ✅ الصقها في واتساب");
 });
-$("printInvoiceBtn").addEventListener("click",function(){
-  var inv=currentInvoiceData();
-  if(!inv.rows.length){ toast("أضف بنود للفاتورة أولاً"); return; }
+/* The saved invoice IS the luxury printable invoice: one shared
+   renderer feeds the on-screen preview and the print area, so what
+   you save, reopen, and print all look identical (white & gold,
+   dark-green banner, shop, contacts, signature). */
+var previewInvoiceId=null;
+function invoiceLuxHtml(inv){
   var total=invoiceTotalOf(inv);
   var contacts=inv.contacts.filter(function(c){return c.name||c.phone;});
   var basketSvg='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" '+
@@ -1300,33 +1874,65 @@ $("printInvoiceBtn").addEventListener("click",function(){
     "</div></div>"+
     '<div class="lux-foot">✦ ◆ ✦</div>'+
     "</div>";
+  return pvHtml;
+}
+function showInvoicePreview(inv){
+  previewInvoiceId=inv.id;
+  var pvHtml=invoiceLuxHtml(inv);
   $("printArea").innerHTML=pvHtml;
   var pc=$("previewCard");
   pc.innerHTML='<div class="pv">'+pvHtml+'</div>'+
-    '<div class="notice">للطباعة أو الحفظ PDF: من قائمة المتصفح اختر «طباعة» وحتظهر الفاتورة دي بس. أو انسخها كنص وأرسلها واتساب.</div>'+
-    '<div style="height:10px"></div><button class="btn ghost" type="button" id="closePreviewBtn" style="width:100%">إغلاق المعاينة</button>';
+    '<div class="notice">دي الفاتورة رقم '+inv.no+' بشكلها المحفوظ القابل للطباعة. للطباعة أو الحفظ PDF: من قائمة المتصفح اختر «طباعة» وحتظهر الفاتورة دي بس بنفس الشكل. أو انسخها كنص وأرسلها واتساب.</div>'+
+    '<div class="preview-actions">'+
+    '<button class="btn amber" type="button" id="copyPreviewBtn">📋 نسخ الفاتورة كنص</button>'+
+    '<button class="btn ghost" type="button" id="closePreviewBtn">إغلاق المعاينة</button>'+
+    '</div>';
   pc.style.display="block";
-  $("closePreviewBtn").addEventListener("click",function(){ pc.style.display="none"; });
+  $("closePreviewBtn").addEventListener("click",hideInvoicePreview);
+  $("copyPreviewBtn").addEventListener("click",function(){
+    copyText(invoiceAsText(inv),"اتنسخت الفاتورة ✅ الصقها في واتساب");
+  });
   pc.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function hideInvoicePreview(){
+  $("previewCard").style.display="none";
+  previewInvoiceId=null;
+}
+$("printInvoiceBtn").addEventListener("click",function(){
+  var inv=currentInvoiceData();
+  if(!inv.rows.length){ toast("أضف بنود للفاتورة أولاً"); return; }
+  showInvoicePreview(inv);
 });
 function renderSavedInvoices(){
   var box=$("savedInvoices");
   if(!state.invoices.length){
-    box.innerHTML='<p class="hint">ما في فواتير محفوظة لسه.</p>'; return;
+    box.innerHTML='<div class="empty-state mini"><div class="empty-art">🗂️</div><h3>ما في فواتير محفوظة لسه</h3><p>أول فاتورة تحفظها حتظهر هنا.</p></div>'; return;
   }
   box.innerHTML=state.invoices.map(function(inv){
-    return '<div class="saved-inv"><div><b>فاتورة رقم '+inv.no+"</b> — "+esc(inv.customer||"بدون اسم عميل")+
-      '<br><span class="hint">'+esc(inv.date)+" • "+inv.rows.length+" بنود • الإجمالي "+fmt(invoiceTotalOf(inv))+" جنيه</span></div>"+
-      '<span class="row shrink" style="flex:0 0 auto;gap:8px">'+
-      '<button type="button" class="btn ghost small" data-inv-open="'+inv.id+'">فتح</button>'+
+    return '<div class="saved-inv"><div class="si-main"><span class="si-title">🧾 فاتورة رقم '+inv.no+"</span> — "+esc(inv.customer||"بدون اسم عميل")+
+      '<br><span class="hint">'+esc(inv.date)+" • "+inv.rows.length+' بنود • الإجمالي <span class="si-total">'+fmt(invoiceTotalOf(inv))+" جنيه</span></span></div>"+
+      '<span class="saved-inv-actions">'+
+      '<button type="button" class="btn amber small" data-inv-view="'+inv.id+'">👁️ عرض / طباعة</button>'+
+      '<button type="button" class="btn ghost small" data-inv-open="'+inv.id+'">✏️ تعديل</button>'+
       '<button type="button" class="icon-btn" data-inv-remove="'+inv.id+'" aria-label="حذف فاتورة">🗑️</button>'+
       "</span></div>";
   }).join("");
+  box.querySelectorAll("[data-inv-view]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var inv=null;
+      state.invoices.forEach(function(x){ if(x.id===b.getAttribute("data-inv-view")) inv=x; });
+      if(!inv) return;
+      /* Show the saved snapshot exactly as saved and as it prints,
+         without loading it into the editor. */
+      showInvoicePreview(inv);
+    });
+  });
   box.querySelectorAll("[data-inv-open]").forEach(function(b){
     b.addEventListener("click",function(){
       var inv=null;
       state.invoices.forEach(function(x){ if(x.id===b.getAttribute("data-inv-open")) inv=x; });
       if(!inv) return;
+      hideInvoicePreview();
       editingInvoiceId={id:inv.id,no:inv.no};
       $("shopName").value=inv.shop||"";
       $("contact1Name").value=(inv.contacts[0]||{}).name||"";
@@ -1349,55 +1955,27 @@ function renderSavedInvoices(){
       askConfirm("تحذف الفاتورة دي نهائياً؟",function(){
         state.invoices=state.invoices.filter(function(x){return x.id!==id;});
         if(editingInvoiceId&&editingInvoiceId.id===id) editingInvoiceId=null;
-        save(); renderSavedInvoices(); syncShopFields();
+        if(previewInvoiceId===id) hideInvoicePreview();
+        saveDraft(); renderSavedInvoices(); syncShopFields();
         toast("اتحذفت الفاتورة");
       });
     });
   });
 }
 
-/* ---------- App updates: notify online, optional 14 days, then forced ----------
-   Same version number as the published link copy. What was proven on a
-   real phone (2026-12-30): after syncing, the link copy's own check
-   succeeds, but a local file copy (Bluetooth/SHAREit, Android) gets NO
-   answer from the published muse.ai link through any channel — hidden
-   iframe postMessage, server action, or assets/version.js under the
-   share link. The published link simply does not answer a local file.
-   So, honestly:
-   - Link/hosted copy: checks itself (same-origin assets/version.js,
-     plus the other channels where they are served).
-   - File copy: reads the owner-hosted version file baked in as
-     BAKED_VERSION_URL (the owner's GitHub Pages version.js, verified
-     answering the then-current version with CORS * on 2026-12-30) as a classic external
-     script + fetch + XHR, with one automatic retry. No manual pasting
-     needed; the link stays editable in settings. A pasted link is
-     normalized (quotes, line breaks, missing https, repo-page URL,
-     missing /version.js) and kept in memory in case the phone's file
-     viewer refuses localStorage.
-   - File copy WITHOUT one: no fake "checking…" and no blaming the
-     user's network. It says plainly that the automatic check cannot
-     read the published link from a local file, and directs the user
-     to open the app link and compare the version number himself.
-     If the opened link copy manages to announce its version back to
-     this opener window, the status updates by itself; that is a
-     bonus, never promised.
-   First time a newer version is actually seen on this device, a
-   notice appears and the update stays optional for exactly 14 days
-   from that first notice. At the deadline the app locks behind a
-   forced-update screen until updated. No notice ever seen (offline,
-   or file copy that could not check): no lock. Local data is never
-   deleted by the lock or the update. A brand-new copy still starts
-   completely empty; the check sends and receives a version number
-   only. */
-var APP_VERSION="1.2.7";
-var BAKED_UPDATE_BASE="https://muse.ai/s/ttbyq-s-r-mtjr-mwd-tmwyny-xcf6xc75dosza/uXVbI-aIAGdJUnKti4SYwiX9l6taADLzGXSV1P4F1n0"; // __MUNIB_BAKED_UPDATE_BASE__ (UPDATE_URL: published app link, baked in so Bluetooth/SHAREit copies can open it for manual version comparison; still editable in settings)
-var BAKED_VERSION_URL="https://munib-store-sd.github.io/munib-store-updates/version.js"; // __MUNIB_BAKED_VERSION_URL__ (owner-hosted public version.js on the owner's GitHub Pages, baked in so file copies check automatically with no manual pasting; still editable in settings)
+/* ---------- App updates: reminder only ----------
+   The update check reads one fixed file: the owner's GitHub Pages
+   version.js (BAKED_VERSION_URL). The app link (BAKED_UPDATE_BASE) is
+   where "حدّث الآن" goes. Owner settings are hidden from normal users
+   (.owner-hide) and the links are fixed in code. When a newer version
+   is seen, a reminder banner appears; the user updates whenever it
+   suits them. The app always keeps working, and local data is
+   never deleted by an update. */
+var APP_VERSION="1.2.8";
+var BAKED_UPDATE_BASE="https://munib-store-sd.github.io/munib-store-updates/"; // __MUNIB_BAKED_UPDATE_BASE__
+var BAKED_VERSION_URL="https://munib-store-sd.github.io/munib-store-updates/version.js"; // __MUNIB_BAKED_VERSION_URL__
 var UPDATE_LS_KEY="munib_store_update_v1";
-var UPDATE_CFG_KEY="munib_store_update_cfg_v1";
-var UPDATE_VERSION_CFG_KEY="munib_store_update_version_cfg_v1";
 
-/* UPDATE-LOGIC-START (pure date/version logic, unit-tested) */
-var UPDATE_GRACE_MS=14*24*60*60*1000; // exactly two weeks
 function compareVersions(a,b){
   var pa=String(a||"0").split("."),pb=String(b||"0").split(".");
   for(var i=0;i<Math.max(pa.length,pb.length);i++){
@@ -1406,26 +1984,19 @@ function compareVersions(a,b){
   }
   return 0;
 }
-function computeUpdateState(record,nowMs,currentVersion){
-  if(!record||!record.firstSeenAt||!record.latestVersion)
-    return {status:"none",deadline:0,remainingMs:0,remainingDays:0};
-  if(compareVersions(record.latestVersion,currentVersion)<=0)
-    return {status:"none",deadline:0,remainingMs:0,remainingDays:0};
-  // Guard against rolling the device clock back to escape the deadline.
-  var effectiveNow=Math.max(nowMs,record.lastSeenAt||0,record.firstSeenAt);
-  var deadline=record.firstSeenAt+UPDATE_GRACE_MS;
-  var remainingMs=deadline-effectiveNow;
-  if(remainingMs<=0)
-    return {status:"locked",deadline:deadline,remainingMs:0,remainingDays:0};
-  return {status:"optional",deadline:deadline,remainingMs:remainingMs,
-    remainingDays:Math.min(14,Math.ceil(remainingMs/(24*60*60*1000)))};
+function computeUpdateState(record,currentVersion){
+  if(!record||!record.latestVersion) return {status:"none"};
+  if(compareVersions(record.latestVersion,currentVersion)<=0) return {status:"none"};
+  return {status:"optional"};
 }
-/* UPDATE-LOGIC-END */
-
 var updateRecord=null;
 try{
   var updRaw=localStorage.getItem(UPDATE_LS_KEY);
-  if(updRaw) updateRecord=JSON.parse(updRaw);
+  if(updRaw){
+    var updParsed=JSON.parse(updRaw);
+    if(updParsed&&typeof updParsed.latestVersion==="string")
+      updateRecord={latestVersion:updParsed.latestVersion};
+  }
 }catch(e){}
 function saveUpdateRecord(){
   try{
@@ -1433,11 +2004,8 @@ function saveUpdateRecord(){
     else localStorage.removeItem(UPDATE_LS_KEY);
   }catch(e){}
 }
-/* A pasted link arrives in whatever shape the chat app handed it over:
-   wrapped in quotes, split by a line break, missing https://, pointing
-   at the GitHub repo page instead of the published file, or missing the
-   /version.js tail. Normalize all of that instead of failing the check
-   on a link that is actually fine. */
+function getUpdateBase(){ return BAKED_UPDATE_BASE; }
+function getVersionUrl(){ return BAKED_VERSION_URL; }
 function normalizeVersionUrl(u){
   var s=String(u||"").replace(/[\s\u200B-\u200F\uFEFF]+/g,"")
     .replace(/^["'«»(<\[]+/,"").replace(/["'«»)>.,;\]]+$/,"");
@@ -1447,7 +2015,6 @@ function normalizeVersionUrl(u){
   else if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(s)) s="https://"+s;
   else return "";
   s=s.replace(/^http:\/\//i,"https://");
-  // github.com/owner/repo/blob/main/version.js -> owner.github.io/repo/version.js
   var gh=s.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/(?:blob|raw)\/[^\/]+\/(.+))?$/i);
   if(gh) s="https://"+gh[1]+".github.io/"+gh[2]+"/"+(gh[3]||"version.js");
   s=s.split(/[?#]/)[0];
@@ -1465,369 +2032,74 @@ function normalizeBaseUrl(u){
   else return "";
   return s.replace(/^http:\/\//i,"https://");
 }
-/* Some phone file viewers refuse localStorage entirely; a link saved
-   there would silently vanish and the check would run without it.
-   Keep the just-saved values in memory too, so the immediate check
-   (and this whole session) uses exactly what was pasted. */
-var memoryUpdateBase=null,memoryVersionUrl=null;
-function getUpdateBase(){
-  if(memoryUpdateBase!==null) return memoryUpdateBase;
-  try{
-    var saved=localStorage.getItem(UPDATE_CFG_KEY);
-    if(saved!==null&&saved.trim()){
-      var n=normalizeBaseUrl(saved);
-      // A version.js link pasted into the app-link field is not an app
-      // link; fall back to the baked one (the file itself is still
-      // probed via getVersionUrl/manifestCandidates).
-      if(n&&!/\.(js|json)$/i.test(n.split(/[?#]/)[0])) return n;
-    }
-  }catch(e){}
-  return normalizeBaseUrl(BAKED_UPDATE_BASE||"");
-}
-function getVersionUrl(){
-  if(memoryVersionUrl!==null) return memoryVersionUrl;
-  try{
-    var saved=localStorage.getItem(UPDATE_VERSION_CFG_KEY);
-    if(saved!==null&&saved.trim()){
-      var n=normalizeVersionUrl(saved);
-      if(n) return n;
-    }
-    // The version-file link may have been pasted into the app-link
-    // field by mistake; honor it from there too.
-    var savedBase=localStorage.getItem(UPDATE_CFG_KEY);
-    if(savedBase&&/\.(js|json)(\?.*)?$/i.test(savedBase.trim()))
-      return normalizeVersionUrl(savedBase);
-  }catch(e){}
-  return normalizeVersionUrl(BAKED_VERSION_URL||"");
-}
-function isLocalFileCopy(){
-  // A Bluetooth/SHAREit copy opened from device storage: file:, the
-  // content:/blob: viewers some Android apps use, or a localhost
-  // viewer. Not the hosted link copy.
-  var p=location.protocol,h=(location.hostname||"").toLowerCase();
-  return p==="file:"||p==="content:"||p==="blob:"||p==="about:"||
-    h==="localhost"||h==="127.0.0.1"||h==="";
-}
-function isMuseShareBase(base){
-  return /^https:\/\/muse\.ai\/s\//i.test(String(base||"").trim());
-}
-function fileCopyCannotAutoCheck(){
-  // Proven on a real phone: the published muse.ai link does not
-  // answer a local file copy through any channel. Only an
-  // owner-hosted version file changes that.
-  return isLocalFileCopy()&&isMuseShareBase(getUpdateBase())&&!getVersionUrl();
-}
-function manifestUrlFor(base){
-  if(!base) return "assets/version.js"; // hosted copy: same place as the app
-  if(/\.(js|json)(\?.*)?$/i.test(base)) return base;
-  var clean=base.split(/[?#]/)[0].replace(/\/index\.html?$/i,"");
-  return clean.replace(/\/?$/,"/")+"assets/version.js";
-}
-function manifestCandidates(){
-  // Order: the owner-hosted version file first (the one channel that
-  // can reach a local file copy, via classic script load), then a
-  // custom link set in settings, then the hosted copy's own
-  // assets/version.js. assets/version.js under the muse.ai share link
-  // is deliberately NOT probed from a local file: proven dead there,
-  // and probing it only made the user wait ~20s for the same answer.
-  var list=[];
-  function push(u){ if(u&&list.indexOf(u)<0) list.push(u); }
-  var versionUrl=getVersionUrl();
-  if(versionUrl) push(versionUrl);
-  var saved=null;
-  try{ saved=localStorage.getItem(UPDATE_CFG_KEY); }catch(e){}
-  if(saved!==null&&saved.trim()&&saved.trim()!==(BAKED_UPDATE_BASE||"").trim())
-    push(manifestUrlFor(saved.trim()));
-  if(!isLocalFileCopy()&&(location.protocol==="http:"||location.protocol==="https:"))
-    push("assets/version.js");
-  var base=getUpdateBase();
-  if(base&&!isLocalFileCopy()){
-    push(manifestUrlFor(base));
-    var clean=base.split(/[?#]/)[0].replace(/\/index\.html?$/i,"").replace(/\/$/,"");
-    var parent=clean.replace(/\/[^\/]+$/,"");
-    if(parent&&parent!==clean) push(parent+"/assets/version.js");
-  }else if(base&&!isMuseShareBase(base)){
-    // A custom (non-Muse) app link might genuinely serve its version
-    // file to a local copy; only the muse.ai share link is proven not to.
-    push(manifestUrlFor(base));
-  }
-  return list;
-}
-function fmtDeadline(ms){
-  try{
-    return new Date(ms).toLocaleString("ar-u-nu-latn",
-      {weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
-  }catch(e){ return new Date(ms).toLocaleString(); }
-}
-function remainingText(st){
-  if(st.remainingMs<24*60*60*1000){
-    var h=Math.ceil(st.remainingMs/(60*60*1000));
-    return h<=1?"باقي أقل من ساعة على القفل الإجباري":"باقي "+h+" ساعة على القفل الإجباري";
-  }
-  if(st.remainingDays===1) return "باقي يوم واحد على القفل الإجباري";
-  if(st.remainingDays===2) return "باقي يومين على القفل الإجباري";
-  return "باقي "+st.remainingDays+" يوم على القفل الإجباري";
-}
-var updateSnoozed=false,updateChecking=false,lastUpdateCheckAt=0,lastSeenSavedAt=0;
-
+var updateSnoozed=false,updateChecking=false,lastUpdateCheckAt=0;
 function renderUpdateUI(){
-  var now=Date.now();
-  var st=computeUpdateState(updateRecord,now,APP_VERSION);
-  if(updateRecord&&st.status!=="none"&&now-lastSeenSavedAt>30000){
-    updateRecord.lastSeenAt=Math.max(updateRecord.lastSeenAt||0,now);
-    lastSeenSavedAt=now; saveUpdateRecord();
-  }
+  var st=computeUpdateState(updateRecord,APP_VERSION);
   $("versionBadge").textContent="الإصدار "+APP_VERSION;
   $("currentVersionLbl").textContent=APP_VERSION;
-  var banner=$("updateBanner"),lock=$("updateLock"),cardBtn=$("updateCardBtn");
+  var banner=$("updateBanner"),cardBtn=$("updateCardBtn");
   if(st.status==="optional"){
     banner.classList.toggle("show",!updateSnoozed);
-    lock.classList.remove("show");
-    document.body.style.overflow="";
     cardBtn.style.display="";
     $("updateBannerText").textContent=
-      "الإصدار "+updateRecord.latestVersion+" نزل (إصدارك "+APP_VERSION+"). "+
-      (updateRecord.notes?updateRecord.notes+" ":"")+
-      "التحديث اختياري لحدي "+fmtDeadline(st.deadline)+"، وبعدها يبقى إجباري ويقفل التطبيق. بياناتك محفوظة وما حتضيع.";
-    $("updateBannerCount").textContent="⏳ "+remainingText(st);
-    $("updateStatus").textContent="🔔 في تحديث جديد (الإصدار "+updateRecord.latestVersion+"). "+
-      remainingText(st)+" — آخر موعد للتحديث الاختياري: "+fmtDeadline(st.deadline)+".";
-  }else if(st.status==="locked"){
-    banner.classList.remove("show");
-    lock.classList.add("show");
-    document.body.style.overflow="hidden";
-    cardBtn.style.display="";
-    $("lockText").textContent="انتهت مهلة الأسبوعين يوم "+fmtDeadline(st.deadline)+
-      "، والتحديث بقى إجباري. حدّث التطبيق عشان تكمل استخدامه.";
-    $("lockVersions").textContent="إصدارك: "+APP_VERSION+"  ←  الإصدار الجديد: "+updateRecord.latestVersion;
-    $("updateStatus").textContent="🔒 انتهت مهلة الأسبوعين والتحديث بقى إجباري (الإصدار "+updateRecord.latestVersion+").";
+      "الإصدار "+updateRecord.latestVersion+" نزل (إصدارك "+APP_VERSION+"). خذ نسخة احتياطية قبل التحديث.";
+    $("updateBannerCount").textContent="حدّث وقت ما يناسبك، التطبيق ما بيتقفل.";
+    $("updateStatus").textContent="🔔 في تحديث جديد (الإصدار "+updateRecord.latestVersion+"). حدّث وقت ما يناسبك، التطبيق ما بيتقفل.";
   }else{
     banner.classList.remove("show");
-    lock.classList.remove("show");
-    document.body.style.overflow="";
     cardBtn.style.display="none";
   }
   return st;
 }
-var updateLinkWindow=null;
 function openAppLink(url){
-  // Keep the opened window's handle: if the link copy manages to
-  // announce its version back to this opener, we accept it (source
-  // identity checked in the listener below) and update the status.
-  // If the browser severs the opener relationship, nothing arrives
-  // and the user compares the version number himself — never promised.
-  try{ updateLinkWindow=window.open(url,"_blank"); }catch(e){ updateLinkWindow=null; }
-  return updateLinkWindow;
+  try{ window.open(url,"_blank"); }catch(e){}
 }
 function openUpdate(){
-  var url=(updateRecord&&updateRecord.appUrl)||getUpdateBase();
-  if(url){ openAppLink(url); return; }
-  if(location.protocol==="http:"||location.protocol==="https:"){ location.reload(); return; }
-  toast("رابط التحديث ما مضبوط في النسخة دي — اطلب ملف النسخة الجديدة من صاحب التطبيق");
+  openAppLink(getUpdateBase());
 }
 function parseManifestText(text){
   if(!text) return null;
   var m=String(text).match(/version\s*[:=]\s*["']([0-9]+(?:\.[0-9]+)*)["']/);
-  if(!m) return null;
-  var a=String(text).match(/appUrl\s*[:=]\s*["']([^"']*)["']/);
-  return {version:m[1],appUrl:a?a[1]:"",notes:""};
+  return m?{version:m[1]}:null;
 }
 function isVersionString(v){ return /^[0-9]+(?:\.[0-9]+)*$/.test(String(v||"")); }
-function normalizeAppUrl(u){
-  return String(u||"").split(/[?#]/)[0].replace(/\/index\.html?$/i,"").replace(/\/$/,"");
-}
-function loadManifests(candidates,cb){
-  // Race the channels that can plausibly answer THIS copy, first
-  // valid answer wins:
-  // 1) classic <script> load + fetch of the manifest candidates —
-  //    above all the owner-hosted version file, the one channel that
-  //    can reach a local file copy (script load needs no CORS), and
-  //    the hosted copy's own same-origin assets/version.js.
-  // 2) a hidden iframe of the published app link + its server action,
-  //    ONLY where they are not proven dead: from a local file copy
-  //    against the muse.ai share link both were tried on a real
-  //    phone and never answered, so they are skipped there instead
-  //    of making the user wait for a foregone failure. The iframe
-  //    reply is accepted only from that iframe's own window.
-  // Slow networks get a generous deadline instead of failing early.
-  var done=false,pending=0,timers=[];
-  function finish(data){ if(!done){ done=true; cleanup(); cb(data||null); } }
+/* One channel only: the fixed version.js. Tried as a classic script
+   (reaches local file copies, needs no CORS) and by fetch, whichever
+   answers first with a valid version. */
+function loadVersionFile(cb){
+  var done=false,pending=2;
+  function finish(data){ if(!done){ done=true; cb(data||null); } }
   function attemptDone(){ pending--; if(pending<=0) finish(null); }
-  var deadline=setTimeout(function(){ finish(null); },30000);
-  var iframe=null,onMsg=null;
-  function cleanup(){
-    clearTimeout(deadline);
-    timers.forEach(function(t){ clearTimeout(t); });
-    if(onMsg) window.removeEventListener("message",onMsg);
-    if(iframe&&iframe.parentNode) iframe.parentNode.removeChild(iframe);
+  var bust=getVersionUrl()+"?t="+Date.now();
+  window.__MUNIB_STORE_UPDATE__=null;
+  var sc=document.createElement("script");
+  var scSettled=false;
+  function scDone(ok){
+    if(scSettled) return; scSettled=true;
+    var d=window.__MUNIB_STORE_UPDATE__;
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(ok&&d&&isVersionString(d.version)) finish({version:String(d.version)});
+    else attemptDone();
   }
-  var base=getUpdateBase();
-  var baseIsApp=!!base&&/^https:/i.test(base)&&!/\.(js|json)$/i.test(normalizeAppUrl(base))&&
-    !(isLocalFileCopy()&&isMuseShareBase(base)); // proven dead from a local file
-
-  if(baseIsApp){
-    // Channel 1: hidden iframe + postMessage. Runs from a local file,
-    // from https, and framed inside a shell alike — the published link
-    // is a different app, so framing it cannot recurse. The only copy
-    // that must not probe is a probe iframe itself (window.name marker
-    // set below, kept across redirects); it still announces its version
-    // to its parent, which ends the parent's check and removes it.
-    var isProbe=false;
-    try{ isProbe=window.name==="munib-version-probe"; }catch(e){}
-    if(!isProbe){
-      pending++;
-      var iframeSettled=false;
-      function iframeDone(){
-        if(!iframeSettled){ iframeSettled=true; attemptDone(); }
-      }
-      onMsg=function(ev){
-        if(!iframe||ev.source!==iframe.contentWindow) return;
-        var d=ev.data;
-        if(d&&d.type==="munib-store-version"&&isVersionString(d.version))
-          finish({version:String(d.version),appUrl:base,notes:""});
-      };
-      window.addEventListener("message",onMsg);
-      iframe=document.createElement("iframe");
-      iframe.name="munib-version-probe";
-      iframe.style.display="none";
-      iframe.setAttribute("aria-hidden","true");
-      iframe.setAttribute("title","");
-      function askVersion(){
-        try{
-          if(iframe.contentWindow)
-            iframe.contentWindow.postMessage({type:"munib-store-version-request"},"*");
-        }catch(e){}
-      }
-      iframe.onload=function(){
-        // The link copy announces on load; also ask explicitly a few
-        // times in case its listener installed after the first ask or a
-        // redirect swapped the document. If nothing answers within 9s
-        // of load, framing is blocked or a login wall answered instead.
-        askVersion();
-        timers.push(setTimeout(askVersion,2000));
-        timers.push(setTimeout(askVersion,4500));
-        timers.push(setTimeout(iframeDone,9000));
-      };
-      iframe.onerror=iframeDone;
-      iframe.src=base;
-      document.body.appendChild(iframe);
+  sc.async=true; sc.charset="utf-8";
+  try{ sc.referrerPolicy="no-referrer"; }catch(e){}
+  sc.onload=function(){ scDone(true); };
+  sc.onerror=function(){ scDone(false); };
+  setTimeout(function(){ scDone(false); },12000);
+  sc.src=bust;
+  (document.body||document.head).appendChild(sc);
+  if(window.fetch){
+    var fetchSettled=false;
+    function fetchDone(d){
+      if(fetchSettled) return; fetchSettled=true;
+      if(d&&isVersionString(d.version)) finish(d); else attemptDone();
     }
-    // Channel 2: server action of the published link copy.
-    if(window.fetch){
-      pending++;
-      fetch(normalizeAppUrl(base)+"/actions",{
-        method:"POST",cache:"no-store",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({action:"getAppVersion",args:{}})
-      }).then(function(r){ return r.ok?r.text():""; })
-        .then(function(t){
-          var v=null;
-          try{
-            var j=JSON.parse(t);
-            v=(j&&j.data&&j.data.version)||(j&&j.version)||null;
-          }catch(e){}
-          if(isVersionString(v)) finish({version:String(v),appUrl:base,notes:""});
-          else attemptDone();
-        },function(){ attemptDone(); });
-    }
-  }
-
-  // Channel 3: version-file candidates (owner-hosted file first, then
-  // the hosted copy's own assets/version.js). Each candidate is tried
-  // three independent ways, because phone file viewers differ in what
-  // they allow from a local file: classic script load (no CORS needed),
-  // fetch, and XMLHttpRequest (some Android webviews reject fetch from
-  // a file origin but allow XHR to an https URL with CORS). Every
-  // attempt has its own timeout so one hanging channel cannot stall
-  // the whole check until the global deadline.
-  candidates.forEach(function(url){
-    var bust=url+(url.indexOf("?")>-1?"&":"?")+"t="+Date.now();
-    pending++;
-    window.__MUNIB_STORE_UPDATE__=null;
-    var sc=document.createElement("script");
-    var scSettled=false;
-    function scDone(ok){
-      if(scSettled) return; scSettled=true;
-      var d=window.__MUNIB_STORE_UPDATE__;
-      if(sc.parentNode) sc.parentNode.removeChild(sc);
-      if(ok&&d&&isVersionString(d.version)) finish(d); else attemptDone();
-    }
-    sc.async=true;
-    sc.charset="utf-8";
-    try{ sc.referrerPolicy="no-referrer"; }catch(e){}
-    sc.onload=function(){ scDone(true); };
-    sc.onerror=function(){ scDone(false); };
-    timers.push(setTimeout(function(){ scDone(false); },15000));
-    sc.src=bust;
-    (document.body||document.head).appendChild(sc);
-    if(window.fetch){
-      pending++;
-      var fetchSettled=false;
-      function fetchDone(d){
-        if(fetchSettled) return; fetchSettled=true;
-        if(d&&isVersionString(d.version)) finish(d); else attemptDone();
-      }
-      timers.push(setTimeout(function(){ fetchDone(null); },15000));
-      fetch(bust,{cache:"no-store",mode:"cors",credentials:"omit"})
-        .then(function(r){ return r.ok?r.text():""; })
-        .then(function(t){ fetchDone(parseManifestText(t)); },
-          function(){ fetchDone(null); });
-    }
-    if(window.XMLHttpRequest){
-      pending++;
-      var xhrSettled=false;
-      function xhrDone(d){
-        if(xhrSettled) return; xhrSettled=true;
-        if(d&&isVersionString(d.version)) finish(d); else attemptDone();
-      }
-      try{
-        var xhr=new XMLHttpRequest();
-        xhr.open("GET",bust,true);
-        xhr.timeout=15000;
-        xhr.onload=function(){
-          xhrDone(xhr.status>=200&&xhr.status<300
-            ?parseManifestText(xhr.responseText):null);
-        };
-        xhr.onerror=function(){ xhrDone(null); };
-        xhr.ontimeout=function(){ xhrDone(null); };
-        xhr.send();
-      }catch(e){ xhrDone(null); }
-    }
-  });
-  if(!pending) finish(null);
-}
-var versionAnnouncerInstalled=false;
-function announceVersionToOpener(){
-  // Tell a copy that framed/opened us which version this is, and answer
-  // explicit version-requests the same way the published link copy does.
-  // Version number only, never any user data. A file copy's origin is
-  // "null", which is not a usable targetOrigin, so reply with "*" then.
-  var payload={type:"munib-store-version",version:APP_VERSION};
-  try{ if(window.parent&&window.parent!==window) window.parent.postMessage(payload,"*"); }catch(e){}
-  try{ if(window.opener) window.opener.postMessage(payload,"*"); }catch(e){}
-  if(versionAnnouncerInstalled) return;
-  versionAnnouncerInstalled=true;
-  window.addEventListener("message",function(ev){
-    var d=ev.data;
-    if(!d||d.type!=="munib-store-version-request") return;
-    try{
-      if(ev.source) ev.source.postMessage(payload,
-        (ev.origin&&ev.origin!=="null")?ev.origin:"*");
-    }catch(e){}
-  });
-}
-function showManualCheckMessage(manual){
-  // Local file copy + muse.ai link + no owner-hosted version file:
-  // the automatic check is known-impossible, so say exactly that,
-  // immediately, and give the verification that does work — open the
-  // link (top-level navigation works) and compare version numbers.
-  renderUpdateUI();
-  if(computeUpdateState(updateRecord,Date.now(),APP_VERSION).status==="none")
-    $("updateStatus").textContent="ℹ️ لا، دي ما الرسالة الطبيعية النهائية، وما عطل في تلفونك ولا في النت: نسخة الملف دي ما بتقدر تقرأ إصدار رابط التطبيق المنشور تلقائياً، لأن الرابط ما بيرد على ملف محلي. عشان تتأكد بنفسك اضغط «افتح رابط التطبيق» تحت وقارن رقم الإصدار الظاهر هناك بإصدارك ("+APP_VERSION+"): لو نفس الرقم أنت محدّث، ولو الرقم هناك أكبر حدّث من الرابط. ولو وصلنا رد من الرابط بعد فتحه، الرسالة هنا حتتحدث براها. التطبيق شغال طبيعي وبدون قفل لحدي ما يظهر إشعار تحديث فعلي على جهازك.";
-  $("updateDiag").textContent="آخر محاولة: "+new Date().toLocaleTimeString("ar-u-nu-latn")+
-    " — الفحص التلقائي من نسخة الملف ما وصل لرقم إصدار الرابط المنشور؛ التحقق المضمون هسي هو فتح الرابط ومقارنة الرقم بنفسك.";
-  $("openUpdateLinkBtn").style.display="";
-  if(manual) toast("افتح رابط التطبيق وقارن رقم الإصدار بنفسك 🌐");
+    setTimeout(function(){ fetchDone(null); },12000);
+    fetch(bust,{cache:"no-store",mode:"cors",credentials:"omit"})
+      .then(function(r){ return r.ok?r.text():""; })
+      .then(function(txt){ fetchDone(parseManifestText(txt)); },
+        function(){ fetchDone(null); });
+  }else attemptDone();
 }
 function handleVersionResult(data,manual){
   $("updateDiag").textContent="آخر فحص ناجح: "+new Date().toLocaleTimeString("ar-u-nu-latn")+
@@ -1835,27 +2107,14 @@ function handleVersionResult(data,manual){
   $("openUpdateLinkBtn").style.display="none";
   $("openVersionFileBtn").style.display="none";
   if(compareVersions(data.version,APP_VERSION)>0){
-    var now=Date.now();
-    var isFirst=!updateRecord||compareVersions(updateRecord.latestVersion||"0",APP_VERSION)<=0;
     var versionChanged=!updateRecord||updateRecord.latestVersion!==String(data.version);
-    if(isFirst){
-      updateRecord={latestVersion:String(data.version),firstSeenAt:now,lastSeenAt:now,
-        appUrl:data.appUrl||data.downloadUrl||"",notes:data.notes||""};
-    }else{
-      // A newer version during the grace period keeps the original
-      // deadline: exactly 14 days from the first notice on this device.
-      updateRecord.latestVersion=String(data.version);
-      updateRecord.appUrl=data.appUrl||data.downloadUrl||updateRecord.appUrl||"";
-      updateRecord.notes=data.notes||updateRecord.notes||"";
-      updateRecord.lastSeenAt=Math.max(updateRecord.lastSeenAt||0,now);
-    }
+    updateRecord={latestVersion:String(data.version)};
     saveUpdateRecord();
-    var st2=renderUpdateUI();
-    if(st2.status==="optional"&&(isFirst||versionChanged)){
-      updateSnoozed=false; renderUpdateUI();
-      toast("🔔 نزل تحديث جديد للتطبيق (الإصدار "+data.version+") — اختياري لمدة أسبوعين");
-    }
-    if(manual&&st2.status==="optional") toast("في تحديث جديد: الإصدار "+data.version);
+    if(versionChanged){ updateSnoozed=false; }
+    renderUpdateUI();
+    if(versionChanged)
+      toast("🔔 نزل تحديث جديد للتطبيق (الإصدار "+data.version+") — حدّث وقت ما يناسبك");
+    else if(manual) toast("في تحديث جديد: الإصدار "+data.version);
   }else{
     var hadPending=!!updateRecord;
     updateRecord=null; saveUpdateRecord(); updateSnoozed=false;
@@ -1864,74 +2123,33 @@ function handleVersionResult(data,manual){
     if(manual) toast(hadPending?"✅ اتحدثت خلاص، أنت على أحدث إصدار":"✅ أنت على أحدث إصدار");
   }
 }
-window.addEventListener("message",function(ev){
-  // Bonus channel: the app link opened from here announcing its
-  // version back to this opener. Accepted only from that exact
-  // window and only as a plain version number.
-  if(!updateLinkWindow||ev.source!==updateLinkWindow) return;
-  var d=ev.data;
-  if(d&&d.type==="munib-store-version"&&isVersionString(d.version))
-    handleVersionResult({version:String(d.version),appUrl:getUpdateBase(),notes:""},true);
-});
-var recheckQueued=false;
 function checkForUpdates(manual,attempt){
-  var st=renderUpdateUI(); // lock applies from stored record even offline
-  if(updateChecking){
-    // A check started before the owner pasted/saved a link must not
-    // swallow his "save and check now": queue a fresh check with the
-    // new link as soon as the in-flight one finishes.
-    if(manual) recheckQueued=true;
-    return;
-  }
+  renderUpdateUI();
+  if(updateChecking) return;
   lastUpdateCheckAt=Date.now();
-  if(fileCopyCannotAutoCheck()){
-    // Known-impossible from here; do not fake a 20s check or blame
-    // the network. Manual link comparison is the honest answer.
-    showManualCheckMessage(manual);
-    return;
-  }
-  // Do not trust navigator.onLine alone: some Android file viewers
-  // report "offline" while the network is actually on. Always really
-  // try; onLine only shapes the wording if every channel fails.
   updateChecking=true;
-  if(st.status==="none")
+  if(computeUpdateState(updateRecord,APP_VERSION).status==="none")
     $("updateStatus").textContent="🔄 بنفحص التحديثات… لو الشبكة بطيئة ممكن تاخد ثواني.";
   $("openUpdateLinkBtn").style.display="none";
   $("openVersionFileBtn").style.display="none";
-  var candidates=manifestCandidates();
-  loadManifests(candidates,function(data){
+  loadVersionFile(function(data){
     updateChecking=false;
-    if(recheckQueued){
-      recheckQueued=false;
-      checkForUpdates(true);
-      return;
-    }
     if(!data||!data.version){
-      // One automatic retry before declaring failure: a slow first
-      // connection to the version file (cold DNS/TLS on mobile data)
-      // often succeeds on the second try.
-      if(!attempt&&getVersionUrl()){
-        if(computeUpdateState(updateRecord,Date.now(),APP_VERSION).status==="none")
+      if(!attempt){
+        if(computeUpdateState(updateRecord,APP_VERSION).status==="none")
           $("updateStatus").textContent="🔄 ما وصلنا رد من أول مرة، بنعيد محاولة فحص التحديثات…";
         setTimeout(function(){ checkForUpdates(manual,1); },1500);
         return;
       }
       renderUpdateUI();
-      var online=navigator.onLine!==false;
-      if(computeUpdateState(updateRecord,Date.now(),APP_VERSION).status==="none")
-        $("updateStatus").textContent=!getUpdateBase()&&!getVersionUrl()
-          ?"رابط التحديث ما مضبوط في النسخة دي لسه (من إعداد رابط التحديث تحت). التطبيق شغال طبيعي بدون قفل."
-          :online
-            ?"النت ظاهر شغال، لكن رابط التحديث ما رد علينا هسي. دي ما رسالة «أنت محدّث». التطبيق شغال طبيعي بدون قفل، وحنفحص تاني تلقائياً. تقدر تفتح رابط التطبيق بنفسك من الزر تحت وتقارن رقم الإصدار عشان تتأكد."
-            :"ما قدرنا نصل لرابط التحديث. لو الشبكة فاتحة عندك، جرّب تاني بعد شوية أو افتح رابط التطبيق من الزر تحت وقارن رقم الإصدار. التطبيق شغال طبيعي بدون قفل.";
+      if(computeUpdateState(updateRecord,APP_VERSION).status==="none")
+        $("updateStatus").textContent=
+          "ما قدرنا نصل لملف الإصدار هسي، فما عرفنا لو في تحديث جديد. التطبيق شغال طبيعي، وحنفحص تاني تلقائياً. تقدر تفتح رابط التطبيق بنفسك من الزر تحت وتقارن رقم الإصدار.";
       $("updateDiag").textContent="آخر فحص: "+new Date().toLocaleTimeString("ar-u-nu-latn")+
-        " — ما وصلنا رد من رابط التحديث، فما عرفنا لو في إصدار أحدث. حنفحص تاني تلقائياً."+
-        (getVersionUrl()?" الرابط المجرّب: "+getVersionUrl():"");
-      if(getUpdateBase()) $("openUpdateLinkBtn").style.display="";
-      if(getVersionUrl()) $("openVersionFileBtn").style.display="";
-      if(manual) toast(online
-        ?"رابط التحديث ما رد هسي — افتح رابط التطبيق وقارن رقم الإصدار بنفسك"
-        :"ما قدرنا نصل لرابط التحديث هسي — جرّب تاني لما الشبكة تقوى");
+        " — ما وصلنا رد من ملف الإصدار. الرابط المجرّب: "+getVersionUrl();
+      $("openUpdateLinkBtn").style.display="";
+      $("openVersionFileBtn").style.display="";
+      if(manual) toast("ملف الإصدار ما رد هسي — جرّب تاني لما الشبكة تقوى");
       return;
     }
     handleVersionResult(data,manual);
@@ -1939,37 +2157,23 @@ function checkForUpdates(manual,attempt){
 }
 $("updateNowBtn").addEventListener("click",openUpdate);
 $("updateCardBtn").addEventListener("click",openUpdate);
-$("lockUpdateBtn").addEventListener("click",openUpdate);
 $("updateLaterBtn").addEventListener("click",function(){
   updateSnoozed=true; renderUpdateUI();
-  var st=computeUpdateState(updateRecord,Date.now(),APP_VERSION);
-  toast("تمام، حيظهر ليك الإشعار تاني لما تفتح التطبيق. المهلة ماشة لحدي "+fmtDeadline(st.deadline));
+  toast("تمام، حنذكّرك لما تفتح التطبيق تاني");
 });
 $("checkUpdateBtn").addEventListener("click",function(){ checkForUpdates(true); });
 $("openUpdateLinkBtn").addEventListener("click",function(){
-  var url=getUpdateBase();
-  if(url){
-    openAppLink(url);
-    toast("قارن رقم الإصدار الظاهر في الرابط بإصدارك ("+APP_VERSION+")");
-  }
+  openAppLink(getUpdateBase());
+  toast("قارن رقم الإصدار الظاهر في الرابط بإصدارك ("+APP_VERSION+")");
 });
 $("openVersionFileBtn").addEventListener("click",function(){
-  var url=getVersionUrl();
-  if(url){
-    openAppLink(url);
-    toast("شوف رقم version الظاهر في الملف وقارنه بإصدارك ("+APP_VERSION+")");
-  }
-});
-$("lockRecheckBtn").addEventListener("click",function(){ checkForUpdates(true); });
-$("lockBackupBtn").addEventListener("click",function(){
-  downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),
-    "نسخة-احتياطية-متجر-منيب.json");
-  toast("اتنزلت النسخة الاحتياطية ✅ بياناتك محفوظة");
+  openAppLink(getVersionUrl());
+  toast("شوف رقم version الظاهر في الملف وقارنه بإصدارك ("+APP_VERSION+")");
 });
 function refreshVersionSnippet(){
   var el=$("versionFileSnippet");
   if(el) el.value='window.__MUNIB_STORE_UPDATE__={version:"'+APP_VERSION+
-    '",appUrl:"'+(getUpdateBase()||"")+'"};';
+    '",appUrl:"'+getUpdateBase()+'"};';
 }
 $("copyVersionSnippetBtn").addEventListener("click",function(){
   refreshVersionSnippet();
@@ -1986,30 +2190,12 @@ $("versionFileSnippet").addEventListener("click",function(){
   selectAllInField($("versionFileSnippet"));
 });
 $("saveUpdateBaseBtn").addEventListener("click",function(){
-  var v=normalizeBaseUrl($("updateBaseInput").value);
-  var vu=normalizeVersionUrl($("updateVersionUrlInput").value);
-  // Version-file link pasted into the app-link field (or vice versa):
-  // sort it into the right place instead of checking a dead address.
-  if(v&&/\.(js|json)$/i.test(v.split(/[?#]/)[0])){
-    if(!vu) vu=normalizeVersionUrl(v);
-    v="";
-  }
-  if(!v) v=normalizeBaseUrl(BAKED_UPDATE_BASE||"");
-  if(!vu) vu=normalizeVersionUrl(BAKED_VERSION_URL||"");
-  // Show the owner exactly what will be checked.
-  $("updateBaseInput").value=v;
-  $("updateVersionUrlInput").value=vu;
-  memoryUpdateBase=v||null;
-  memoryVersionUrl=vu||null;
-  try{
-    if(v) localStorage.setItem(UPDATE_CFG_KEY,v);
-    else localStorage.removeItem(UPDATE_CFG_KEY);
-    if(vu) localStorage.setItem(UPDATE_VERSION_CFG_KEY,vu);
-    else localStorage.removeItem(UPDATE_VERSION_CFG_KEY);
-  }catch(e){ /* memory copies above still drive this session's check */ }
+  /* Links are fixed in code; this only resets the hidden fields to
+     them and checks now. */
+  $("updateBaseInput").value=getUpdateBase();
+  $("updateVersionUrlInput").value=getVersionUrl();
   refreshVersionSnippet();
-  toast(vu?"اتحفظت الروابط ✅ بنفحص من ملف الإصدار الخارجي هسي"
-    :"اتحفظ رابط التطبيق ✅ بدون رابط ملف إصدار خارجي، نسخة الملف بتتحقق بفتح الرابط يدوياً");
+  toast("الروابط ثابتة جوه التطبيق ✅ بنفحص من ملف الإصدار هسي");
   checkForUpdates(true);
 });
 window.addEventListener("online",function(){ checkForUpdates(false); });
@@ -2019,11 +2205,6 @@ document.addEventListener("visibilitychange",function(){
     if(Date.now()-lastUpdateCheckAt>5*60*1000) checkForUpdates(false);
   }
 });
-setInterval(function(){
-  // Locks exactly at the 14-day deadline even if the app stays open,
-  // and keeps the countdown honest.
-  if(updateRecord) renderUpdateUI();
-},1000);
 
 /* ---------- Export app file + backup ---------- */
 function downloadBlob(blob,filename){
@@ -2040,7 +2221,7 @@ function buildCleanAppHtml(base,versionUrl){
      invoice preview, typed shop/contacts), so export a sanitized clone:
      every user-data container emptied, every field blanked, every
      JS-generated list cleared (the script rebuilds them on first open
-     from the new user's own empty state), and all banners/modals/lock
+     from the new user's own empty state), and all banners/modals
      reset. The only things baked in are the published app link and
      the owner-hosted version-file link, if one is configured. */
   var clone=document.documentElement.cloneNode(true);
@@ -2049,9 +2230,9 @@ function buildCleanAppHtml(base,versionUrl){
   function setText(id,txt){ var el=q("#"+id); if(el) el.textContent=txt; }
   function hide(id){ var el=q("#"+id); if(el) el.style.display="none"; }
   // Rendered user data and JS-generated lists (rebuilt empty on load).
-  ["itemsList","cartList","savedInvoices","invRows","parseMsg","scaleMsg",
+  ["itemsList","cartList","savedInvoices","invRows","parseMsg","scaleMsg","scaleChips",
    "previewCard","printArea","updateBannerText","updateBannerCount",
-   "updateDiag","scaleTableBody","scaleDetail","modalMsg","lockVersions",
+   "updateDiag","scaleTableBody","scaleDetail","modalMsg",
    "quickAmounts","manualItem","manualUnit","scaleItem","invPickItem",
    "invPickUnit","toast"].forEach(clear);
   // Reset labels/totals to their first-open values.
@@ -2065,7 +2246,6 @@ function buildCleanAppHtml(base,versionUrl){
   setText("scaleResultLbl","أوزن على الميزان");
   setText("scaleTableTitle","المبالغ المعتادة");
   setText("updateStatus","لسه ما فحصنا التحديثات.");
-  setText("lockText","انتهت مهلة الأسبوعين، والتحديث بقى إجباري. حدّث عشان تكمل استخدام التطبيق.");
   setText("versionBadge","الإصدار "+APP_VERSION);
   setText("currentVersionLbl",APP_VERSION);
   ["cancelEditBtn","updateCardBtn","openUpdateLinkBtn","openVersionFileBtn","scaleResult","offlineReadyBadge",
@@ -2080,7 +2260,7 @@ function buildCleanAppHtml(base,versionUrl){
   clone.querySelectorAll("option[selected]").forEach(function(o){
     o.removeAttribute("selected");
   });
-  // No banner/modal/lock/toast state, start on the prices tab.
+  // No banner/modal/toast state, start on the prices tab.
   clone.querySelectorAll(".show").forEach(function(el){ el.classList.remove("show"); });
   var body=q("body"); if(body) body.removeAttribute("style");
   clone.querySelectorAll("section.panel").forEach(function(p){
@@ -2102,42 +2282,27 @@ function buildCleanAppHtml(base,versionUrl){
   return html;
 }
 $("downloadAppBtn").addEventListener("click",function(){
-  function doDownload(){
-    var base=normalizeBaseUrl($("updateBaseInput").value)||getUpdateBase();
-    var versionUrl=normalizeVersionUrl($("updateVersionUrlInput").value)||getVersionUrl();
-    var html=buildCleanAppHtml(base,versionUrl);
-    // Last-line guard: never ship a file carrying this device's signature
-    // or contact phone numbers, whatever the page happened to show.
-    var leaks=[];
-    if(state.signature && html.indexOf(state.signature)>-1) leaks.push("التوقيع");
-    (state.contacts||[]).forEach(function(c){
-      var phone=String(c.phone||"").trim();
-      if(phone.length>=7 && html.indexOf(phone)>-1) leaks.push("رقم تواصل");
-    });
-    if(leaks.length){
-      toast("⚠️ وقفنا التنزيل: الملف كان حيطلع فيه "+leaks.join(" و")+". جرّب تاني، ولو تكررت بلّغنا");
-      return;
-    }
-    downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
-      "تطبيق-متجر-منيب-للمواد-التموينية.html");
-    toast("نزّل الملف الفاضي وأرسله بالبلوتوث أو الشير 📲 من يستلمه يضيف بياناته هو");
-  }
-  var baseNow=normalizeBaseUrl($("updateBaseInput").value)||getUpdateBase();
-  var versionUrlNow=normalizeVersionUrl($("updateVersionUrlInput").value)||getVersionUrl();
-  if(!baseNow){
-    askConfirm("رابط التطبيق ما مضبوط: من يستلم الملف بالبلوتوث ما حيقدر يفتح رابط التطبيق ولا يتأكد من التحديثات. الأفضل تلصق رابط التطبيق المنشور في قسم «تحديثات التطبيق» تحت أولاً. تنزّل الملف برضو؟",doDownload);
+  var html=buildCleanAppHtml(getUpdateBase(),getVersionUrl());
+  // Last-line guard: never ship a file carrying this device's signature
+  // or contact phone numbers, whatever the page happened to show.
+  var leaks=[];
+  if(state.signature && html.indexOf(state.signature)>-1) leaks.push("التوقيع");
+  (state.contacts||[]).forEach(function(c){
+    var phone=String(c.phone||"").trim();
+    if(phone.length>=7 && html.indexOf(phone)>-1) leaks.push("رقم تواصل");
+  });
+  if(leaks.length){
+    toast("⚠️ وقفنا التنزيل: الملف كان حيطلع فيه "+leaks.join(" و")+". جرّب تاني، ولو تكررت بلّغنا");
     return;
   }
-  if(isMuseShareBase(baseNow)&&!versionUrlNow){
-    askConfirm("تنبيه صريح: رابط Muse المنشور ما بيرد على فحص نسخة الملف، فمن يستلم الملف ده ما حيصله إشعار تحديث تلقائي ولا قفل إجباري؛ حيتأكد بنفسه بفتح الرابط ومقارنة رقم الإصدار. عشان الفحص التلقائي يشتغل لنسخ الملف، اضبط رابط ملف إصدار على استضافة عامة بحسابك من قسم «تحديثات التطبيق» تحت أولاً. تنزّل الملف برضو؟",doDownload);
-    return;
-  }
-  doDownload();
+  downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
+    "تطبيق-متجر-منيب-للمواد-التموينية.html");
+  toast("بدأ تنزيل النسخة، اتأكد إنها ظهرت في التنزيلات — وبعدها أرسلها بالبلوتوث أو الشير 📲");
 });
 $("exportDataBtn").addEventListener("click",function(){
   downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),
     "نسخة-احتياطية-متجر-منيب.json");
-  toast("اتنزلت النسخة الاحتياطية ✅");
+  toast("بدأ تنزيل النسخة، اتأكد إنها ظهرت في التنزيلات");
 });
 $("importDataInput").addEventListener("change",function(ev){
   var file=ev.target.files[0]; if(!file) return;
@@ -2147,12 +2312,8 @@ $("importDataInput").addEventListener("change",function(ev){
       var data=JSON.parse(reader.result);
       if(!data||!Array.isArray(data.items)) throw new Error("bad");
       askConfirm("الاستيراد حيستبدل البيانات الحالية على الجهاز ده. متأكد؟",function(){
-      state=data;
-      if(!Array.isArray(state.cart)) state.cart=[];
-      if(!Array.isArray(state.invoices)) state.invoices=[];
-      if(!Array.isArray(state.contacts)) state.contacts=[{name:"",phone:""},{name:"",phone:""}];
-      if(!state.invoiceCounter) state.invoiceCounter=1;
-      save(); renderAll(); syncShopFields(); drawSignatureFromState();
+      state=cleanData(data);
+      restoreDraft(); save(); renderAll(); syncShopFields(); drawSignatureFromState();
       toast("✅ اتستوردت البيانات بنجاح");
       });
     }catch(e){ toast("الملف ده ما نسخة احتياطية صحيحة"); }
@@ -2207,15 +2368,14 @@ function renderAll(){
   renderItems(); renderCart(); refreshManual(); refreshInvPick();
   renderScale(); renderInvRows(); renderSavedInvoices();
 }
-$("invoiceDate").value=new Date().toISOString().slice(0,10);
+restoreDraft();
 syncShopFields();
 renderAll();
 drawSignatureFromState();
 $("updateBaseInput").value=getUpdateBase();
 $("updateVersionUrlInput").value=getVersionUrl();
 refreshVersionSnippet();
-renderUpdateUI(); // apply optional/locked state from this device immediately, even offline
-announceVersionToOpener();
+renderUpdateUI(); // show the update reminder from this device immediately, even offline
 setupWebHostingOffline();
 checkForUpdates(false);
 })();
